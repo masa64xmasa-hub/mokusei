@@ -3,397 +3,623 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>木星 - 太陽系最大の惑星</title>
-    <!-- Google Fontsから読みやすいフォントを読み込み -->
+    <title>JUPITER // 太陽系最大のガス惑星</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Orbitron:wght@600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;700&family=Orbitron:wght@500;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg-space: #060814;
-            --card-bg: rgba(18, 24, 46, 0.75);
-            --border-subtle: rgba(255, 255, 255, 0.1);
-            --text-main: #f1f5f9;
-            --text-muted: #94a3b8;
-            --jupiter-gold: #f6ad55;
-            --jupiter-terracotta: #dd6b20;
-            --accent-blue: #38bdf8;
+            --bg-void: #030408;
+            --surface: rgba(12, 16, 28, 0.7);
+            --surface-hover: rgba(20, 27, 46, 0.85);
+            --border: rgba(255, 255, 255, 0.08);
+            --border-glow: rgba(245, 158, 11, 0.4);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --amber: #f59e0b;
+            --amber-light: #fcd34d;
+            --cyan: #38bdf8;
         }
 
         * {
             box-sizing: border-box;
+            margin: 0;
+            padding: 0;
         }
 
         body {
-            background-color: var(--bg-space);
-            /* 星空と木星をイメージした背景グラデーション */
-            background-image: 
-                radial-gradient(circle at 80% 10%, rgba(221, 107, 32, 0.18) 0%, transparent 45%),
-                radial-gradient(circle at 15% 85%, rgba(56, 189, 248, 0.12) 0%, transparent 45%),
-                radial-gradient(1px 1px at 20px 30px, #ffffff, rgba(0,0,0,0)),
-                radial-gradient(1px 1px at 80px 120px, rgba(255,255,255,0.8), rgba(0,0,0,0)),
-                radial-gradient(1.5px 1.5px at 150px 50px, rgba(255,255,255,0.6), rgba(0,0,0,0));
-            background-size: 100% 100%, 100% 100%, 200px 200px, 250px 250px, 300px 300px;
-            color: var(--text-main);
+            background-color: var(--bg-void);
+            color: var(--text-primary);
             font-family: 'Noto Sans JP', sans-serif;
             line-height: 1.8;
-            margin: 0;
-            padding: 40px 20px;
+            overflow-x: hidden;
             min-height: 100vh;
-        }
-
-        .container {
-            max-width: 820px;
-            margin: 0 auto;
-        }
-
-        /* ヘッダー（ヒーローセクション） */
-        .hero {
             position: relative;
-            background: linear-gradient(135deg, rgba(28, 36, 66, 0.85) 0%, rgba(15, 20, 38, 0.9) 100%);
-            border: 1px solid var(--border-subtle);
-            border-radius: 20px;
-            padding: 48px 40px;
-            margin-bottom: 32px;
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
-            overflow: hidden;
-            backdrop-filter: blur(12px);
         }
 
-        /* CSSで描く木星のシルエット装飾 */
-        .jupiter-orb {
-            position: absolute;
-            top: -60px;
-            right: -60px;
-            width: 240px;
-            height: 240px;
+        /* 背景のグリッド＆星空エフェクト */
+        .space-bg {
+            position: fixed;
+            inset: 0;
+            z-index: -2;
+            background: 
+                radial-gradient(circle at 85% 15%, rgba(217, 119, 6, 0.15) 0%, transparent 45%),
+                radial-gradient(circle at 10% 80%, rgba(56, 189, 248, 0.08) 0%, transparent 50%),
+                linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+        }
+
+        /* 回転する木星のCSSアート */
+        .planet-container {
+            position: fixed;
+            top: -120px;
+            right: -120px;
+            width: 480px;
+            height: 480px;
+            z-index: -1;
+            pointer-events: none;
+            opacity: 0.65;
+        }
+
+        .jupiter-sphere {
+            width: 100%;
+            height: 100%;
             border-radius: 50%;
             background: repeating-linear-gradient(
-                -15deg,
-                #e09f5a,
-                #e09f5a 18px,
-                #c97b42 18px,
-                #c97b42 32px,
-                #f3d5b5 32px,
-                #f3d5b5 44px,
-                #b55d35 44px,
-                #b55d35 60px
+                -18deg,
+                #d97706 0px,
+                #d97706 24px,
+                #92400e 24px,
+                #92400e 42px,
+                #f59e0b 42px,
+                #f59e0b 58px,
+                #fef3c7 58px,
+                #fef3c7 70px,
+                #b45309 70px,
+                #b45309 92px
             );
+            background-size: 200% 200%;
             box-shadow: 
-                inset -30px -30px 50px rgba(0, 0, 0, 0.85),
-                0 0 60px rgba(246, 173, 85, 0.25);
-            opacity: 0.85;
-            pointer-events: none;
+                inset -60px -60px 100px rgba(0, 0, 0, 0.95),
+                inset 15px 15px 40px rgba(254, 243, 199, 0.3),
+                0 0 120px rgba(217, 119, 6, 0.2);
+            animation: bandShift 40s linear infinite;
+            position: relative;
         }
 
-        .hero-label {
+        /* 大赤斑のアクセント */
+        .jupiter-sphere::after {
+            content: "";
+            position: absolute;
+            top: 58%;
+            left: 38%;
+            width: 56px;
+            height: 34px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #dc2626 20%, #991b1b 80%);
+            transform: rotate(-18deg);
+            box-shadow: 0 0 15px rgba(220, 38, 38, 0.6);
+            opacity: 0.85;
+        }
+
+        @keyframes bandShift {
+            0% { background-position: 0% 0%; }
+            100% { background-position: 100% 100%; }
+        }
+
+        /* 上部ステータスバー */
+        .hud-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 24px;
+            border-bottom: 1px solid var(--border);
+            background: rgba(3, 4, 8, 0.8);
+            backdrop-filter: blur(10px);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .hud-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--amber-light);
+        }
+
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--amber);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--amber);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.4; transform: scale(0.8); }
+        }
+
+        /* メインレイアウト */
+        .wrapper {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 60px 24px 100px;
+        }
+
+        /* ヒーローセクション */
+        .hero {
+            margin-bottom: 72px;
+        }
+
+        .eyebrow {
             font-family: 'Orbitron', sans-serif;
             font-size: 0.85rem;
-            letter-spacing: 0.15em;
-            color: var(--jupiter-gold);
-            text-transform: uppercase;
-            margin-bottom: 8px;
-            display: block;
-        }
-
-        h1 {
-            font-size: 2.8rem;
-            font-weight: 700;
-            margin: 0 0 8px 0;
-            background: linear-gradient(90deg, #ffffff, #fbd38d);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            letter-spacing: 0.04em;
-        }
-
-        .subtitle {
-            font-size: 1.25rem;
-            font-weight: 500;
-            color: #e2e8f0;
-            margin: 0 0 24px 0;
-        }
-
-        .intro-text {
-            color: #cbd5e1;
-            margin: 0 0 32px 0;
-            position: relative;
-            z-index: 1;
-            max-width: 600px;
-        }
-
-        /* 基礎データのグリッド表示 */
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 16px;
-            position: relative;
-            z-index: 1;
-        }
-
-        .stat-box {
-            background: rgba(10, 14, 28, 0.6);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            border-radius: 12px;
-            padding: 16px;
-        }
-
-        .stat-title {
-            font-size: 0.8rem;
-            color: var(--text-muted);
-            display: block;
-            margin-bottom: 4px;
-        }
-
-        .stat-value {
-            font-size: 1.25rem;
-            font-weight: 700;
-            color: var(--jupiter-gold);
-        }
-
-        .stat-sub {
-            font-size: 0.75rem;
-            color: #64748b;
-            display: block;
-            margin-top: 2px;
-        }
-
-        /* 内部構造セクション */
-        .section-card {
-            background: var(--card-bg);
-            border: 1px solid var(--border-subtle);
-            border-radius: 20px;
-            padding: 40px;
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
-            backdrop-filter: blur(12px);
-        }
-
-        h2 {
-            font-size: 1.65rem;
-            margin: 0 0 12px 0;
-            color: #ffffff;
+            letter-spacing: 0.25em;
+            color: var(--amber);
+            margin-bottom: 12px;
             display: flex;
             align-items: center;
             gap: 12px;
         }
 
-        h2::before {
+        .eyebrow::after {
             content: "";
-            display: inline-block;
-            width: 6px;
-            height: 28px;
-            background: linear-gradient(180deg, var(--jupiter-gold), var(--jupiter-terracotta));
-            border-radius: 3px;
+            height: 1px;
+            width: 60px;
+            background: linear-gradient(90deg, var(--amber), transparent);
         }
 
-        .section-desc {
-            color: var(--text-muted);
-            margin: 0 0 32px 0;
+        h1 {
+            font-size: clamp(3rem, 8vw, 5rem);
+            font-weight: 700;
+            line-height: 1.1;
+            letter-spacing: 0.05em;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, #ffffff 30%, #fcd34d 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
         }
 
-        /* 深度タイムライン（外側から中心へ） */
-        .layers-timeline {
-            position: relative;
-            padding-left: 32px;
+        .en-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1rem;
+            letter-spacing: 0.4em;
+            color: var(--text-secondary);
+            margin-bottom: 28px;
+            display: block;
         }
 
-        /* 縦のグラデーションライン（表層から核への圧力変化を表現） */
-        .layers-timeline::before {
-            content: "";
-            position: absolute;
-            top: 12px;
-            bottom: 12px;
-            left: 11px;
-            width: 4px;
-            border-radius: 2px;
-            background: linear-gradient(180deg, #7dd3fc 0%, #3b82f6 35%, #8b5cf6 70%, #f59e0b 100%);
+        .lead-box {
+            border-left: 2px solid var(--amber);
+            padding-left: 20px;
+            max-width: 640px;
+            margin-bottom: 44px;
         }
 
-        .layer-item {
-            position: relative;
-            background: rgba(255, 255, 255, 0.03);
-            border: 1px solid rgba(255, 255, 255, 0.07);
-            border-radius: 14px;
-            padding: 22px 26px;
-            margin-bottom: 20px;
-            transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
-        }
-
-        .layer-item:last-child {
-            margin-bottom: 0;
-        }
-
-        .layer-item:hover {
-            transform: translateX(6px);
-            background: rgba(255, 255, 255, 0.06);
-            border-color: rgba(255, 255, 255, 0.18);
-        }
-
-        /* タイムラインの丸いマーカー */
-        .layer-item::before {
-            content: "";
-            position: absolute;
-            left: -27px;
-            top: 26px;
-            width: 14px;
-            height: 14px;
-            border-radius: 50%;
-            background-color: var(--bg-space);
-            border: 3px solid var(--layer-color, #38bdf8);
-            box-shadow: 0 0 10px var(--layer-color, #38bdf8);
-        }
-
-        /* 各層ごとのカラー設定 */
-        .layer-1 { --layer-color: #7dd3fc; }
-        .layer-2 { --layer-color: #3b82f6; }
-        .layer-3 { --layer-color: #a855f7; }
-        .layer-4 { --layer-color: #f59e0b; }
-
-        .layer-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 8px;
+        .lead-catch {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #ffffff;
             margin-bottom: 10px;
         }
 
-        .layer-title {
-            font-size: 1.2rem;
-            font-weight: 700;
-            color: #ffffff;
-            margin: 0;
-        }
-
-        .layer-badge {
-            font-size: 0.75rem;
-            font-weight: 700;
-            padding: 3px 10px;
-            border-radius: 20px;
-            background: rgba(255, 255, 255, 0.08);
-            color: var(--layer-color);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-        }
-
-        .layer-item p {
-            margin: 0;
+        .lead-desc {
             color: #cbd5e1;
+            font-size: 1rem;
+        }
+
+        /* テレメトリ・データパネル */
+        .telemetry-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+
+        .telemetry-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(12px);
+            transition: transform 0.3s ease, border-color 0.3s ease;
+        }
+
+        .telemetry-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--border-glow);
+        }
+
+        .telemetry-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, var(--amber), transparent);
+        }
+
+        .t-code {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        .t-label {
+            font-size: 0.85rem;
+            color: #cbd5e1;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .t-val {
+            font-family: 'Orbitron', 'Noto Sans JP', sans-serif;
+            font-size: 1.45rem;
+            font-weight: 700;
+            color: var(--amber-light);
+            display: block;
+        }
+
+        .t-note {
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+            margin-top: 4px;
+            display: block;
+        }
+
+        /* 内部構造セクション */
+        .structure-section {
+            margin-top: 40px;
+        }
+
+        .sec-header {
+            margin-bottom: 32px;
+        }
+
+        .sec-tag {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            color: var(--cyan);
+            letter-spacing: 0.15em;
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        h2 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: #ffffff;
+        }
+
+        .sec-sub {
+            color: var(--text-secondary);
             font-size: 0.98rem;
         }
 
-        footer {
-            text-align: center;
-            margin-top: 40px;
-            color: #64748b;
-            font-size: 0.85rem;
+        /* インタラクティブ深度メーター＆カード */
+        .depth-container {
+            display: grid;
+            grid-template-columns: 60px 1fr;
+            gap: 24px;
+            position: relative;
         }
 
-        /* スマホ表示用の調整 */
-        @media (max-width: 640px) {
-            body {
-                padding: 20px 14px;
+        /* 左側の深度ゲージ */
+        .depth-gauge {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px 0;
+        }
+
+        .gauge-track {
+            position: absolute;
+            top: 20px;
+            bottom: 20px;
+            width: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .gauge-fill {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(180deg, #38bdf8 0%, #3b82f6 33%, #a855f7 66%, #f59e0b 100%);
+        }
+
+        .gauge-labels {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.65rem;
+            color: var(--text-secondary);
+            z-index: 1;
+            background: var(--bg-void);
+            padding: 4px 0;
+        }
+
+        .layers-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .layer-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 28px;
+            backdrop-filter: blur(12px);
+            transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .layer-card:hover {
+            background: var(--surface-hover);
+            transform: translateX(8px);
+            border-color: var(--accent-color);
+            box-shadow: -8px 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        /* 各層のカラーテーマ */
+        .l-1 { --accent-color: #38bdf8; }
+        .l-2 { --accent-color: #3b82f6; }
+        .l-3 { --accent-color: #a855f7; }
+        .l-4 { --accent-color: #f59e0b; }
+
+        .layer-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            width: 4px;
+            background: var(--accent-color);
+        }
+
+        .layer-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .layer-num {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--accent-color);
+            letter-spacing: 0.15em;
+        }
+
+        .layer-state {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            padding: 3px 10px;
+            border-radius: 4px;
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--accent-color);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        h3 {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 10px;
+        }
+
+        .layer-card p {
+            color: #cbd5e1;
+            font-size: 0.96rem;
+        }
+
+        /* スクロールアニメーション用クラス */
+        .reveal {
+            opacity: 0;
+            transform: translateY(24px);
+            transition: opacity 0.7s ease, transform 0.7s ease;
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        footer {
+            margin-top: 80px;
+            padding-top: 24px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        /* スマホ対応 */
+        @media (max-width: 700px) {
+            .planet-container {
+                width: 280px;
+                height: 280px;
+                top: -60px;
+                right: -80px;
+                opacity: 0.45;
             }
-            .hero, .section-card {
-                padding: 28px 20px;
-            }
-            h1 {
-                font-size: 2.2rem;
-            }
-            .jupiter-orb {
-                width: 160px;
-                height: 160px;
-                top: -40px;
-                right: -40px;
-                opacity: 0.5;
-            }
-            .stats-grid {
+            .telemetry-grid {
                 grid-template-columns: 1fr;
             }
-            .layers-timeline {
-                padding-left: 24px;
+            .depth-container {
+                grid-template-columns: 1fr;
             }
-            .layer-item::before {
-                left: -20px;
+            .depth-gauge {
+                display: none;
+            }
+            .layer-card:hover {
+                transform: translateY(-4px);
+            }
+            footer {
+                flex-direction: column;
+                gap: 8px;
+                text-align: center;
             }
         }
     </style>
 </head>
 <body>
 
-<div class="container">
-    <!-- ヒーローセクション -->
-    <header class="hero">
-        <div class="jupiter-orb" aria-hidden="true"></div>
-        <span class="hero-label">Solar System / Planet 05</span>
-        <h1>木星</h1>
-        <p class="subtitle">太陽系で最も大きく重い惑星</p>
-        <p class="intro-text">
-            太陽から約7億7,800万km離れており、これは太陽と地球の距離の約5.2倍にあたります。太陽光が届くまでに約43分かかり、雲の上層の平均気温は約-140℃と極寒の世界が広がっています。
-        </p>
+<div class="space-bg"></div>
 
-        <!-- 数値データのハイライトカード -->
-        <div class="stats-grid">
-            <div class="stat-box">
-                <span class="stat-title">太陽からの距離</span>
-                <span class="stat-value">約7億7,800万km</span>
-                <span class="stat-sub">地球の約5.2倍</span>
+<!-- アニメーションする木星アート -->
+<div class="planet-container" aria-hidden="true">
+    <div class="jupiter-sphere"></div>
+</div>
+
+<!-- 宇宙探査HUDバー -->
+<nav class="hud-bar">
+    <div class="hud-status">
+        <span class="pulse-dot"></span>
+        <span>TARGET: JUPITER // 05</span>
+    </div>
+    <div>ORBIT: 5.2 AU</div>
+</nav>
+
+<main class="wrapper">
+    <!-- ヒーローセクション -->
+    <section class="hero reveal active">
+        <div class="eyebrow">SOLAR SYSTEM ARCHIVE</div>
+        <h1>木星</h1>
+        <span class="en-title">JUPITER</span>
+
+        <div class="lead-box">
+            <p class="lead-catch">太陽系で最も大きく重い惑星</p>
+            <p class="lead-desc">
+                太陽から約7億7,800万km離れており、これは太陽と地球の距離の約5.2倍にあたります。太陽光が届くまでに約43分かかり、雲の上層の平均気温は約-140℃と極寒です。
+            </p>
+        </div>
+
+        <!-- テレメトリデータ -->
+        <div class="telemetry-grid">
+            <div class="telemetry-card">
+                <span class="t-code">DATA // 01</span>
+                <span class="t-label">太陽からの距離</span>
+                <span class="t-val">7億7,800万km</span>
+                <span class="t-note">太陽〜地球の約5.2倍</span>
             </div>
-            <div class="stat-box">
-                <span class="stat-title">太陽光が届く時間</span>
-                <span class="stat-value">約43分</span>
-                <span class="stat-sub">光の速さで移動した場合</span>
+            <div class="telemetry-card">
+                <span class="t-code">DATA // 02</span>
+                <span class="t-label">太陽光が届く時間</span>
+                <span class="t-val">約 43分</span>
+                <span class="t-note">光速での到達時間</span>
             </div>
-            <div class="stat-box">
-                <span class="stat-title">雲上層の平均気温</span>
-                <span class="stat-value">約 -140℃</span>
-                <span class="stat-sub">極寒のガス環境</span>
+            <div class="telemetry-card">
+                <span class="t-code">DATA // 03</span>
+                <span class="t-label">雲上層の平均気温</span>
+                <span class="t-val">-140 ℃</span>
+                <span class="t-note">極寒のアンモニア雲</span>
             </div>
         </div>
-    </header>
+    </section>
 
     <!-- 内部構造セクション -->
-    <main class="section-card">
-        <h2>木星の内部はどうなっている？</h2>
-        <p class="section-desc">外側から中心に向かって、圧力が高くなることで物質の状態が変化していきます。</p>
-
-        <div class="layers-timeline">
-            <article class="layer-item layer-1">
-                <div class="layer-header">
-                    <h3 class="layer-title">表層（気体の層）</h3>
-                    <span class="layer-badge">DEPTH 01：最外層</span>
-                </div>
-                <p>表面から深さ数百〜1,000kmほどまでは、私たちがイメージする通りの「水素やヘリウムのガス（気体）」の層です。私たちが望遠鏡で見ている縞模様は、この層に浮かぶアンモニアなどの雲です。</p>
-            </article>
-
-            <article class="layer-item layer-2">
-                <div class="layer-header">
-                    <h3 class="layer-title">中間層（液体水素の海）</h3>
-                    <span class="layer-badge">DEPTH 02：高圧の海</span>
-                </div>
-                <p>さらに深く潜ると、木星自身の猛烈な重力と圧力によってガスが押しつぶされ、液体の水素へと変化します。地球の海のような「水面」はなく、気体からドロドロとした高密度の液体へと境界なく滑らかに変わります。</p>
-            </article>
-
-            <article class="layer-item layer-3">
-                <div class="layer-header">
-                    <h3 class="layer-title">深層（液体金属水素の層）</h3>
-                    <span class="layer-badge">DEPTH 03：数十万〜数百万気圧</span>
-                </div>
-                <p>中心に近づくと数十万〜数百万気圧という想像を絶する圧力がかかります。すると水素が水銀のように電気を通す「金属のような液体（液体金属水素）」になり、木星全体の体積・質量の大部分をこの層が占めています。</p>
-            </article>
-
-            <article class="layer-item layer-4">
-                <div class="layer-header">
-                    <h3 class="layer-title">中心部（ぼやけた核）</h3>
-                    <span class="layer-badge">DEPTH 04：最深部・コア</span>
-                </div>
-                <p>最も深い場所には岩石や氷などの重い元素が集まった中心核があるとされています。近年のNASA探査機ジュノーの調査では、クッキリとした固体の岩盤ではなく、周囲の液体水素と溶け合った「ぼやけた核」になっている可能性が高いと分かっています。</p>
-            </article>
+    <section class="structure-section">
+        <div class="sec-header reveal">
+            <span class="sec-tag">// INTERNAL STRUCTURE</span>
+            <h2>木星の内部はどうなっている？</h2>
+            <p class="sec-sub">外側から中心に向かって、圧力が高くなることで物質の状態が変化していきます。</p>
         </div>
-    </main>
+
+        <div class="depth-container">
+            <!-- 深度ゲージ -->
+            <div class="depth-gauge" aria-hidden="true">
+                <div class="gauge-track">
+                    <div class="gauge-fill"></div>
+                </div>
+                <div class="gauge-labels">
+                    <span>SURFACE</span>
+                    <span>PRESSURE</span>
+                    <span>CORE</span>
+                </div>
+            </div>
+
+            <!-- 4層のカード -->
+            <div class="layers-stack">
+                <article class="layer-card l-1 reveal">
+                    <div class="layer-top">
+                        <span class="layer-num">LAYER 01 // 0 - 1,000 KM</span>
+                        <span class="layer-state">PHASE: GAS（気体）</span>
+                    </div>
+                    <h3>表層（気体の層）</h3>
+                    <p>表面から深さ数百〜1,000kmほどまでは、私たちがイメージする通りの「水素やヘリウムのガス（気体）」の層です。私たちが望遠鏡で見ている縞模様は、この層に浮かぶアンモニアなどの雲です。</p>
+                </article>
+
+                <article class="layer-card l-2 reveal">
+                    <div class="layer-top">
+                        <span class="layer-num">LAYER 02 // HIGH PRESSURE</span>
+                        <span class="layer-state">PHASE: LIQUID（液体）</span>
+                    </div>
+                    <h3>中間層（液体水素の海）</h3>
+                    <p>さらに深く潜ると、木星自身の猛烈な重力と圧力によってガスが押しつぶされ、液体の水素へと変化します。地球の海のような「水面」はなく、気体からドロドロとした高密度の液体へと境界なく滑らかに変わります。</p>
+                </article>
+
+                <article class="layer-card l-3 reveal">
+                    <div class="layer-top">
+                        <span class="layer-num">LAYER 03 // EXTREME PRESSURE</span>
+                        <span class="layer-state">PHASE: METALLIC LIQUID（液体金属）</span>
+                    </div>
+                    <h3>深層（液体金属水素の層）</h3>
+                    <p>中心に近づくと数十万〜数百万気圧という想像を絶する圧力がかかります。すると水素が水銀のように電気を通す「金属のような液体（液体金属水素）」になり、木星全体の体積・質量の大部分をこの層が占めています。</p>
+                </article>
+
+                <article class="layer-card l-4 reveal">
+                    <div class="layer-top">
+                        <span class="layer-num">LAYER 04 // CENTER</span>
+                        <span class="layer-state">PHASE: DILUTE CORE（ぼやけた核）</span>
+                    </div>
+                    <h3>中心部（ぼやけた核）</h3>
+                    <p>最も深い場所には岩石や氷などの重い元素が集まった中心核があるとされています。近年のNASA探査機ジュノーの調査では、クッキリとした固体の岩盤ではなく、周囲の液体水素と溶け合った「ぼやけた核」になっている可能性が高いと分かっています。</p>
+                </article>
+            </div>
+        </div>
+    </section>
 
     <footer>
-        <p>白石雅人のレポート</p>
+        <span>SOLAR SYSTEM DATABASE // JUPITER</span>
+        <span>STATUS: ONLINE</span>
     </footer>
-</div>
+</main>
+
+<script>
+    // スクロールに合わせてカードを滑らかに表示するアニメーション
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('active');
+            }
+        });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
+</script>
 
 </body>
 </html>
