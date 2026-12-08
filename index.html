@@ -223,7 +223,6 @@
             cursor: grabbing;
         }
 
-        /* 大赤斑の位置を示すSVGガイド線オーバーレイ */
         .grs-callout-svg {
             position: absolute;
             inset: 0;
@@ -324,7 +323,6 @@
             box-shadow: 0 0 12px rgba(245, 158, 11, 0.25);
         }
 
-        /* 大赤斑フォーカス時の情報パネル */
         .grs-inspector-card {
             margin-top: 12px;
             width: 100%;
@@ -406,7 +404,6 @@
             line-height: 1.65;
         }
 
-        /* 4列テレメトリグリッド */
         .telemetry-grid {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
@@ -486,7 +483,6 @@
             display: block;
         }
 
-        /* TELEMETRY 01〜04 連動詳細＆スケール線パネル */
         .telemetry-detail-panel {
             margin-top: 18px;
             background: rgba(10, 15, 28, 0.94);
@@ -1303,7 +1299,6 @@
             <div class="globe-wrapper">
                 <div class="canvas-box">
                     <div id="jupiter-3d"></div>
-                    <!-- 大赤斑の位置に描画されるガイド線 -->
                     <svg class="grs-callout-svg" id="grsCalloutSvg" viewBox="0 0 400 400">
                         <ellipse id="grsRing" cx="220" cy="235" rx="28" ry="18" fill="rgba(248,113,113,0.12)" stroke="#f87171" stroke-width="2" stroke-dasharray="4,3"/>
                         <polyline id="grsLeaderLine" points="248,235 288,205 384,205" fill="none" stroke="#fca5a5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -1334,7 +1329,6 @@
                     </button>
                 </div>
 
-                <!-- 大赤斑フォーカス時の詳細情報カード -->
                 <div class="grs-inspector-card" id="grsInspectorCard">
                     <div class="grs-ic-top">
                         <span class="grs-ic-badge">TARGET LOCKED // GREAT RED SPOT</span>
@@ -1988,9 +1982,9 @@
         jupiterMesh.rotation.y = defaultRotY;
         scene.add(jupiterMesh);
 
-        // 大赤斑のローカル球面座標（南緯約22°、正距円筒図法テクスチャ上の経度位置に合わせたベクトル）
-        const grsLat = THREE.MathUtils.degToRad(-22);
-        const grsLon = THREE.MathUtils.degToRad(-125);
+        // 大赤斑のローカル球面座標（画面正面の南緯帯にある赤み・オレンジ系の渦に合わせて調整）
+        const grsLat = THREE.MathUtils.degToRad(-18);
+        const grsLon = THREE.MathUtils.degToRad(58);
         const grsLocalPos = new THREE.Vector3(
             0.95 * Math.cos(grsLat) * Math.cos(grsLon),
             0.95 * 0.935 * Math.sin(grsLat),
@@ -2115,7 +2109,6 @@
         }
 
         function computeGrsTargetAngles() {
-            // grsLocalPos を正面 (+Z) に向けるための rotation.y / rotation.x
             const x = grsLocalPos.x;
             const y = grsLocalPos.y;
             const z = grsLocalPos.z;
