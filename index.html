@@ -4,10 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>JUPITER // 太陽系最大のガス惑星</title>
-    <!-- SNSシェア用OGP＆木星ファビコン -->
     <meta property="og:title" content="JUPITER // 太陽系最大のガス惑星">
     <meta property="og:description" content="太陽系で最も大きく重い惑星・木星の内部構造、大赤斑、ガリレオ衛星を3D地球儀とともに探索するアーカイブサイト。">
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🪐</text></svg>">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='42' fill='none' stroke='%23f59e0b' stroke-width='6'/><line x1='12' y1='42' x2='88' y2='42' stroke='%23fcd34d' stroke-width='4'/><line x1='10' y1='56' x2='90' y2='56' stroke='%23d97706' stroke-width='5'/></svg>">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -24,7 +23,6 @@
             --amber: #f59e0b;
             --amber-light: #fcd34d;
             --cyan: #38bdf8;
-            --red-spot: #ef4444;
         }
 
         * {
@@ -230,17 +228,20 @@
             position: absolute;
             top: 8px;
             right: 8px;
-            background: rgba(56, 189, 248, 0.15);
+            background: rgba(12, 17, 30, 0.88);
             border: 1px solid rgba(56, 189, 248, 0.45);
             color: #7dd3fc;
             font-family: 'JetBrains Mono', 'Noto Sans JP', monospace;
             font-size: 0.68rem;
-            padding: 4px 10px;
+            padding: 5px 12px;
             border-radius: 6px;
             opacity: 0;
             transform: translateY(-6px);
             transition: all 0.3s ease;
             pointer-events: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
         }
 
         .scale-badge.visible {
@@ -248,7 +249,15 @@
             transform: translateY(0);
         }
 
-        /* 3D操作ボタン群 */
+        .scale-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #38bdf8;
+            display: inline-block;
+        }
+
+        /* 線アイコン付きHUDボタン群 */
         .globe-controls {
             display: flex;
             flex-wrap: wrap;
@@ -269,6 +278,19 @@
             cursor: pointer;
             transition: all 0.2s ease;
             backdrop-filter: blur(8px);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .hud-btn svg {
+            width: 13px;
+            height: 13px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
         }
 
         .hud-btn:hover {
@@ -284,7 +306,7 @@
             box-shadow: 0 0 12px rgba(245, 158, 11, 0.25);
         }
 
-        /* 4列テレメトリグリッド（地球比較データ追加） */
+        /* 4列テレメトリグリッド */
         .telemetry-grid {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
@@ -377,8 +399,8 @@
 
         /* 大赤斑・巨大嵐ハイライトバナー */
         .grs-banner {
-            background: linear-gradient(135deg, rgba(127, 29, 29, 0.25) 0%, rgba(12, 17, 30, 0.85) 100%);
-            border: 1px solid rgba(239, 68, 68, 0.3);
+            background: linear-gradient(135deg, rgba(127, 29, 29, 0.22) 0%, rgba(12, 17, 30, 0.85) 100%);
+            border: 1px solid rgba(239, 68, 68, 0.28);
             border-radius: 18px;
             padding: 32px;
             backdrop-filter: blur(14px);
@@ -393,8 +415,8 @@
             font-family: 'JetBrains Mono', monospace;
             font-size: 0.72rem;
             color: #fca5a5;
-            background: rgba(239, 68, 68, 0.15);
-            border: 1px solid rgba(239, 68, 68, 0.35);
+            background: rgba(239, 68, 68, 0.14);
+            border: 1px solid rgba(239, 68, 68, 0.32);
             padding: 3px 10px;
             border-radius: 4px;
             margin-bottom: 12px;
@@ -657,7 +679,6 @@
             box-shadow: inset -12px -12px 20px rgba(0, 0, 0, 0.8), 0 0 20px rgba(255, 255, 255, 0.1);
         }
 
-        /* 4つの衛星それぞれのリアルな色彩 */
         .orb-io {
             background: radial-gradient(circle at 30% 30%, #fef08a, #eab308 55%, #b45309 90%);
         }
@@ -871,17 +892,32 @@
                 </div>
             </div>
 
-            <!-- 3D木星＆地球サイズ比較＆カメラ操作HUD -->
+            <!-- 3D木星＆地球サイズ比較＆線アイコン付きカメラ操作HUD -->
             <div class="globe-wrapper">
                 <div class="canvas-box">
                     <div id="jupiter-3d"></div>
-                    <div class="scale-badge" id="scaleBadge">🔵 手前の小さな青い点が「地球」の実物大比率（直径 約1/11）</div>
+                    <div class="scale-badge" id="scaleBadge">
+                        <span class="scale-dot"></span>
+                        <span>手前の青い球体 = 地球の実物大比率（直径 約1/11）</span>
+                    </div>
                 </div>
                 <div class="globe-controls">
-                    <button class="hud-btn" id="btnFocusGRS">🎯 大赤斑を見る</button>
-                    <button class="hud-btn" id="btnToggleEarth">🌍 地球とサイズ比較</button>
-                    <button class="hud-btn" id="btnToggleSpin">⏸ 自転一時停止</button>
-                    <button class="hud-btn" id="btnResetView">↺ リセット</button>
+                    <button class="hud-btn" id="btnFocusGRS">
+                        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/></svg>
+                        <span>大赤斑を見る</span>
+                    </button>
+                    <button class="hud-btn" id="btnToggleEarth">
+                        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4.5" ry="9"/><line x1="3" y1="12" x2="21" y2="12"/></svg>
+                        <span>地球とサイズ比較</span>
+                    </button>
+                    <button class="hud-btn" id="btnToggleSpin">
+                        <svg id="spinIcon" viewBox="0 0 24 24"><rect x="6" y="5" width="3.5" height="14" rx="1"/><rect x="14.5" y="5" width="3.5" height="14" rx="1"/></svg>
+                        <span id="spinLabel">自転一時停止</span>
+                    </button>
+                    <button class="hud-btn" id="btnResetView">
+                        <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+                        <span>リセット</span>
+                    </button>
                 </div>
             </div>
         </div>
@@ -1103,7 +1139,7 @@
 
 <script>
     // ==========================================
-    // 1. 本格3D地球儀木星 ＋ 地球サイズ比較 ＋ カメラHUD制御
+    // 1. 本格3D地球儀木星（繊細な渦の線・気流ラインで描く大赤斑）
     // ==========================================
     (function init3DJupiter() {
         const container = document.getElementById('jupiter-3d');
@@ -1118,34 +1154,35 @@
         renderer.setSize(container.clientWidth || 340, container.clientHeight || 340);
         container.appendChild(renderer.domElement);
 
-        // 木星メッシュ
-        const geometry = new THREE.SphereGeometry(1, 80, 80);
+        const geometry = new THREE.SphereGeometry(1, 96, 96);
         geometry.scale(1, 0.935, 1);
 
-        function createProJupiterTexture() {
+        function createRefinedJupiterTexture() {
             const w = 2048;
             const h = 1024;
             const c = document.createElement('canvas');
             c.width = w;
             c.height = h;
             const ctx = c.getContext('2d');
+            const twoPi = Math.PI * 2;
 
+            // 1. 穏やかで自然な木星の縞模様（ベルト＆ゾーン）ベース
             const bands = [
-                { stop: 0.00, color: '#362e26' },
-                { stop: 0.07, color: '#665545' },
-                { stop: 0.14, color: '#9e8568' },
-                { stop: 0.20, color: '#6d3f20' },
-                { stop: 0.26, color: '#d9c2a3' },
-                { stop: 0.32, color: '#8a3a16' },
-                { stop: 0.40, color: '#f0e1cb' },
-                { stop: 0.47, color: '#d1b896' },
-                { stop: 0.53, color: '#e6d4bc' },
-                { stop: 0.59, color: '#822b10' },
-                { stop: 0.67, color: '#e0ccaf' },
-                { stop: 0.74, color: '#854b29' },
-                { stop: 0.83, color: '#b59e82' },
-                { stop: 0.92, color: '#665242' },
-                { stop: 1.00, color: '#382c22' }
+                { stop: 0.00, color: '#3a322a' },
+                { stop: 0.08, color: '#6b5a4a' },
+                { stop: 0.15, color: '#9e866b' },
+                { stop: 0.22, color: '#754727' },
+                { stop: 0.28, color: '#d8c3a5' },
+                { stop: 0.34, color: '#8f3f1b' },
+                { stop: 0.41, color: '#efe1cc' },
+                { stop: 0.48, color: '#d4bc9b' },
+                { stop: 0.54, color: '#e8d7be' },
+                { stop: 0.60, color: '#8a3215' },
+                { stop: 0.68, color: '#decbb0' },
+                { stop: 0.75, color: '#874f2d' },
+                { stop: 0.84, color: '#b59f84' },
+                { stop: 0.92, color: '#665343' },
+                { stop: 1.00, color: '#382d24' }
             ];
 
             const baseGrad = ctx.createLinearGradient(0, 0, 0, h);
@@ -1153,67 +1190,81 @@
             ctx.fillStyle = baseGrad;
             ctx.fillRect(0, 0, w, h);
 
-            const twoPi = Math.PI * 2;
-            for (let i = 0; i < 700; i++) {
-                const baseY = (i / 700) * h;
-                const amp1 = Math.sin(i * 0.4) * 4.5;
-                const amp2 = Math.cos(i * 0.9) * 2.5;
-                const freq1 = (i % 6) + 3;
-                const freq2 = (i % 11) + 5;
-                const phase = i * 0.35;
+            // 大赤斑（南緯約22度付近）の座標
+            const grsX = 1320;
+            const grsY = 640;
+            const grsRx = 94;
+            const grsRy = 48;
+
+            // 2. 横方向に流れる気流ライン（大赤斑の輪郭に沿ってなめらかに迂回する線）
+            for (let i = 0; i < 650; i++) {
+                const baseY = (i / 650) * h;
+                const amp1 = Math.sin(i * 0.45) * 3.2;
+                const amp2 = Math.cos(i * 0.85) * 1.8;
+                const freq1 = (i % 5) + 3;
+                const freq2 = (i % 9) + 5;
+                const phase = i * 0.3;
 
                 ctx.beginPath();
                 for (let x = 0; x <= w; x += 4) {
                     const u = (x / w) * twoPi;
-                    const waveY = baseY + Math.sin(u * freq1 + phase) * amp1 + Math.cos(u * freq2 - phase) * amp2;
-                    if (x === 0) ctx.moveTo(x, waveY);
-                    else ctx.lineTo(x, waveY);
+                    let y = baseY + Math.sin(u * freq1 + phase) * amp1 + Math.cos(u * freq2 - phase) * amp2;
+
+                    // 大赤斑の周囲を気流が避けて流れるように座標をたわませる
+                    const dx = (x - grsX) / (grsRx * 1.35);
+                    const dy = (y - grsY) / (grsRy * 1.45);
+                    const distSq = dx * dx + dy * dy;
+                    if (distSq < 1.6) {
+                        const push = Math.exp(-distSq * 1.5) * 16;
+                        y += (y < grsY ? -push : push);
+                    }
+
+                    if (x === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
                 }
 
-                const alpha = 0.03 + (i % 5) * 0.012;
-                ctx.strokeStyle = i % 4 === 0 
-                    ? `rgba(255, 245, 225, ${alpha})`
-                    : i % 4 === 1 
-                    ? `rgba(90, 35, 12, ${alpha * 1.3})`
-                    : i % 4 === 2 
-                    ? `rgba(180, 105, 55, ${alpha})`
-                    : `rgba(215, 175, 135, ${alpha})`;
-                ctx.lineWidth = (i % 3) + 1.2;
+                const alpha = 0.025 + (i % 4) * 0.01;
+                ctx.strokeStyle = i % 3 === 0
+                    ? `rgba(255, 246, 230, ${alpha})`
+                    : i % 3 === 1
+                    ? `rgba(85, 32, 10, ${alpha * 1.25})`
+                    : `rgba(185, 110, 60, ${alpha})`;
+                ctx.lineWidth = (i % 2) + 1.1;
                 ctx.stroke();
             }
 
-            // 大赤斑（Great Red Spot）
-            const grsX = 1320;
-            const grsY = 640;
-
-            const outerHalo = ctx.createRadialGradient(grsX, grsY, 30, grsX, grsY, 130);
-            outerHalo.addColorStop(0, 'rgba(235, 210, 185, 0.7)');
-            outerHalo.addColorStop(0.5, 'rgba(210, 175, 140, 0.35)');
-            outerHalo.addColorStop(1, 'rgba(210, 175, 140, 0)');
-            ctx.fillStyle = outerHalo;
+            // 3. 大赤斑：ドーナツや目玉ではなく、自然になじむ赤褐色のグラデーションと繊細な渦巻き線
+            const spotGrad = ctx.createRadialGradient(grsX, grsY, 4, grsX, grsY, grsRx);
+            spotGrad.addColorStop(0.0, 'rgba(166, 52, 24, 0.55)');
+            spotGrad.addColorStop(0.55, 'rgba(188, 72, 34, 0.42)');
+            spotGrad.addColorStop(0.85, 'rgba(175, 85, 45, 0.16)');
+            spotGrad.addColorStop(1.0, 'rgba(175, 85, 45, 0.0)');
+            ctx.fillStyle = spotGrad;
             ctx.beginPath();
-            ctx.ellipse(grsX, grsY, 130, 75, 0, 0, twoPi);
+            ctx.ellipse(grsX, grsY, grsRx, grsRy, 0, 0, twoPi);
             ctx.fill();
 
-            const grsBody = ctx.createRadialGradient(grsX - 12, grsY - 6, 8, grsX, grsY, 90);
-            grsBody.addColorStop(0, '#801d0a');
-            grsBody.addColorStop(0.35, '#b83b1a');
-            grsBody.addColorStop(0.7, '#d65a27');
-            grsBody.addColorStop(0.95, '#bf6b3e');
-            grsBody.addColorStop(1, 'rgba(191, 107, 62, 0)');
-            ctx.fillStyle = grsBody;
-            ctx.beginPath();
-            ctx.ellipse(grsX, grsY, 96, 54, 0.05, 0, twoPi);
-            ctx.fill();
-
-            const grsEye = ctx.createRadialGradient(grsX - 4, grsY - 2, 2, grsX, grsY, 32);
-            grsEye.addColorStop(0, '#f2d1b5');
-            grsEye.addColorStop(0.5, '#d67a4d');
-            grsEye.addColorStop(1, 'rgba(180, 70, 30, 0)');
-            ctx.fillStyle = grsEye;
-            ctx.beginPath();
-            ctx.ellipse(grsX - 2, grsY, 38, 20, 0.05, 0, twoPi);
-            ctx.fill();
+            // 細いらせん状の渦線（反時計回りの流れを繊細な線で表現）
+            for (let s = 0; s < 5; s++) {
+                ctx.beginPath();
+                const startAngle = s * 1.25;
+                const steps = 70;
+                for (let k = 0; k <= steps; k++) {
+                    const t = k / steps;
+                    const angle = startAngle + t * Math.PI * 2.4;
+                    const radX = (14 + t * (grsRx - 22));
+                    const radY = (7 + t * (grsRy - 12));
+                    const px = grsX + Math.cos(angle) * radX;
+                    const py = grsY + Math.sin(angle) * radY;
+                    if (k === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                ctx.strokeStyle = s % 2 === 0
+                    ? 'rgba(248, 224, 196, 0.24)'
+                    : 'rgba(110, 28, 10, 0.26)';
+                ctx.lineWidth = 1.1;
+                ctx.stroke();
+            }
 
             const tex = new THREE.CanvasTexture(c);
             tex.wrapS = THREE.RepeatWrapping;
@@ -1221,13 +1272,13 @@
             return tex;
         }
 
-        const jupiterTex = createProJupiterTexture();
+        const jupiterTex = createRefinedJupiterTexture();
         const material = new THREE.MeshStandardMaterial({
             map: jupiterTex,
             bumpMap: jupiterTex,
-            bumpScale: 0.012,
-            roughness: 0.78,
-            metalness: 0.05
+            bumpScale: 0.008,
+            roughness: 0.8,
+            metalness: 0.04
         });
 
         const jupiterMesh = new THREE.Mesh(geometry, material);
@@ -1244,7 +1295,6 @@
             const ctx = c.getContext('2d');
             ctx.fillStyle = '#1d4ed8';
             ctx.fillRect(0, 0, 256, 128);
-            // 大陸と雲の模様
             ctx.fillStyle = '#22c55e';
             ctx.beginPath(); ctx.arc(70, 50, 18, 0, Math.PI * 2); ctx.fill();
             ctx.beginPath(); ctx.arc(160, 75, 22, 0, Math.PI * 2); ctx.fill();
@@ -1265,7 +1315,6 @@
         earthMesh.visible = false;
         scene.add(earthMesh);
 
-        // ライティング
         const sunLight = new THREE.DirectionalLight(0xfffaf0, 1.4);
         sunLight.position.set(4.5, 1.8, 4.2);
         scene.add(sunLight);
@@ -1273,7 +1322,6 @@
         const ambientLight = new THREE.AmbientLight(0x2d3748, 0.55);
         scene.add(ambientLight);
 
-        // 状態管理と操作イベント
         let isDragging = false;
         let isPaused = false;
         let prevX = 0;
@@ -1314,15 +1362,24 @@
         window.addEventListener('pointermove', onPointerMove);
         window.addEventListener('pointerup', onPointerUp);
 
-        // HUDコントロールボタンの動作
         const btnFocusGRS = document.getElementById('btnFocusGRS');
         const btnToggleEarth = document.getElementById('btnToggleEarth');
         const btnToggleSpin = document.getElementById('btnToggleSpin');
         const btnResetView = document.getElementById('btnResetView');
         const scaleBadge = document.getElementById('scaleBadge');
+        const spinLabel = document.getElementById('spinLabel');
+        const spinIcon = document.getElementById('spinIcon');
+
+        function setSpinUI(paused) {
+            isPaused = paused;
+            spinLabel.textContent = paused ? '自転再開' : '自転一時停止';
+            btnToggleSpin.classList.toggle('active', paused);
+            spinIcon.innerHTML = paused
+                ? '<polygon points="7,5 19,12 7,19"/>'
+                : '<rect x="6" y="5" width="3.5" height="14" rx="1"/><rect x="14.5" y="5" width="3.5" height="14" rx="1"/>';
+        }
 
         btnFocusGRS.addEventListener('click', () => {
-            // 大赤斑が正面に来るように回転＆少しズーム
             const currentRot = jupiterMesh.rotation.y;
             const twoPi = Math.PI * 2;
             const normalized = ((currentRot % twoPi) + twoPi) % twoPi;
@@ -1333,35 +1390,25 @@
             targetRotY = currentRot + diff;
             targetRotX = -0.18;
             targetCamZ = 2.65;
-            isPaused = true;
-            btnToggleSpin.textContent = '▶ 自転再開';
-            btnToggleSpin.classList.add('active');
+            setSpinUI(true);
         });
 
         btnToggleEarth.addEventListener('click', () => {
             earthMesh.visible = !earthMesh.visible;
             btnToggleEarth.classList.toggle('active', earthMesh.visible);
             scaleBadge.classList.toggle('visible', earthMesh.visible);
-            if (earthMesh.visible) {
-                targetCamZ = 3.65; // 両方が収まるように少し引く
-            } else {
-                targetCamZ = 3.25;
-            }
+            targetCamZ = earthMesh.visible ? 3.65 : 3.25;
         });
 
         btnToggleSpin.addEventListener('click', () => {
-            isPaused = !isPaused;
-            btnToggleSpin.textContent = isPaused ? '▶ 自転再開' : '⏸ 自転一時停止';
-            btnToggleSpin.classList.toggle('active', isPaused);
+            setSpinUI(!isPaused);
         });
 
         btnResetView.addEventListener('click', () => {
             targetRotY = defaultRotY;
             targetRotX = 0;
             targetCamZ = earthMesh.visible ? 3.65 : 3.25;
-            isPaused = false;
-            btnToggleSpin.textContent = '⏸ 自転一時停止';
-            btnToggleSpin.classList.remove('active');
+            setSpinUI(false);
         });
 
         window.addEventListener('resize', () => {
@@ -1373,11 +1420,8 @@
 
         function animate3D() {
             requestAnimationFrame(animate3D);
-
-            // カメラズームの滑らかな補間
             camera.position.z += (targetCamZ - camera.position.z) * 0.08;
 
-            // ターゲット角度への滑らかな回転
             if (targetRotY !== null) {
                 jupiterMesh.rotation.y += (targetRotY - jupiterMesh.rotation.y) * 0.08;
                 if (Math.abs(targetRotY - jupiterMesh.rotation.y) < 0.005) targetRotY = null;
