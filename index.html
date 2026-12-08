@@ -751,7 +751,7 @@
             line-height: 1.7;
         }
 
-        /* 洗練された3D回転インスペクターパネル（木星内部構造と同じ左右バランスのグリッド） */
+        /* 3D回転＆詳細データインスペクターパネル */
         .moon-inspector {
             margin-top: 24px;
             background: rgba(10, 15, 28, 0.94);
@@ -1276,7 +1276,7 @@
             </article>
         </div>
 
-        <!-- 洗練された3D回転＆詳細データインスペクターパネル -->
+        <!-- 3D回転＆詳細データインスペクターパネル -->
         <div class="moon-inspector" id="moonInspector">
             <div class="moon-3d-stage">
                 <div id="moon-3d-canvas"></div>
@@ -1712,7 +1712,7 @@
     })();
 
     // ==========================================
-    // 2. リアルで美しいガリレオ衛星の3Dインスペクター
+    // 2. ガリレオ衛星の3D回転インスペクター（カリストのクレーター＆氷模様強化版）
     // ==========================================
     (function initMoonInspector() {
         const moonInfoMap = {
@@ -1823,20 +1823,72 @@
                     ctx.fillRect(x, y, 45, 12);
                 }
             } else {
-                const grad = ctx.createLinearGradient(0, 0, 0, h);
-                grad.addColorStop(0, '#1e293b');
-                grad.addColorStop(0.5, '#64748b');
-                grad.addColorStop(1, '#0f172a');
-                ctx.fillStyle = grad;
+                // カリスト：暗い古代の氷と岩石のベースに、重なり合うクレーターと明るい氷の筋を描画
+                const baseGrad = ctx.createLinearGradient(0, 0, 0, h);
+                baseGrad.addColorStop(0.0, '#1e293b');
+                baseGrad.addColorStop(0.25, '#334155');
+                baseGrad.addColorStop(0.5, '#475569');
+                baseGrad.addColorStop(0.75, '#334155');
+                baseGrad.addColorStop(1.0, '#1e293b');
+                ctx.fillStyle = baseGrad;
                 ctx.fillRect(0, 0, w, h);
 
-                for (let i = 0; i < 90; i++) {
-                    const cx = (i * 83) % w;
-                    const cy = (i * 41) % h;
-                    const cr = 4 + (i % 12);
-                    ctx.strokeStyle = 'rgba(15, 23, 42, 0.7)';
-                    ctx.lineWidth = 1.8;
-                    ctx.beginPath(); ctx.arc(cx, cy, cr, 0, Math.PI * 2); ctx.stroke();
+                for (let i = 0; i < 240; i++) {
+                    const x = (i * 67 + 19) % w;
+                    const y = (i * 43 + 11) % h;
+                    const r = 4 + (i % 18);
+                    const g = ctx.createRadialGradient(x, y, 1, x, y, r);
+                    if (i % 3 === 0) {
+                        g.addColorStop(0, 'rgba(203, 213, 225, 0.22)');
+                    } else if (i % 3 === 1) {
+                        g.addColorStop(0, 'rgba(15, 23, 42, 0.35)');
+                    } else {
+                        g.addColorStop(0, 'rgba(100, 116, 139, 0.25)');
+                    }
+                    g.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                    ctx.fillStyle = g;
+                    ctx.beginPath();
+                    ctx.arc(x, y, r, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                const brightCenters = [[240, 145], [680, 210], [490, 330]];
+                brightCenters.forEach(([bx, by], idx) => {
+                    for (let ray = 0; ray < 10; ray++) {
+                        const angle = (ray / 10) * Math.PI * 2 + idx * 0.5;
+                        const len = 28 + ((ray + idx) % 4) * 14;
+                        ctx.strokeStyle = 'rgba(226, 232, 240, 0.22)';
+                        ctx.lineWidth = 1.4;
+                        ctx.beginPath();
+                        ctx.moveTo(bx + Math.cos(angle) * 6, by + Math.sin(angle) * 6);
+                        ctx.lineTo(bx + Math.cos(angle) * len, by + Math.sin(angle) * len);
+                        ctx.stroke();
+                    }
+                });
+
+                for (let i = 0; i < 130; i++) {
+                    const cx = (i * 89 + 31) % w;
+                    const cy = (i * 53 + 23) % h;
+                    const cr = 2.5 + (i % 11);
+
+                    const innerGrad = ctx.createRadialGradient(
+                        cx - cr * 0.25, cy - cr * 0.25, cr * 0.1,
+                        cx, cy, cr
+                    );
+                    innerGrad.addColorStop(0, 'rgba(15, 23, 42, 0.55)');
+                    innerGrad.addColorStop(0.75, 'rgba(30, 41, 59, 0.25)');
+                    innerGrad.addColorStop(1, 'rgba(226, 232, 240, 0.28)');
+
+                    ctx.fillStyle = innerGrad;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, cr, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.strokeStyle = 'rgba(203, 213, 225, 0.24)';
+                    ctx.lineWidth = 0.9;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, cr, 0, Math.PI * 2);
+                    ctx.stroke();
                 }
             }
 
@@ -1855,11 +1907,15 @@
             stage.appendChild(renderer.domElement);
 
             const geo = new THREE.SphereGeometry(1, 64, 64);
-            moonMat = new THREE.MeshStandardMaterial({ roughness: 0.8, metalness: 0.05 });
+            moonMat = new THREE.MeshStandardMaterial({
+                roughness: 0.85,
+                metalness: 0.04,
+                bumpScale: 0.018
+            });
             moonMesh = new THREE.Mesh(geo, moonMat);
             scene.add(moonMesh);
 
-            const light = new THREE.DirectionalLight(0xfffaf0, 1.4);
+            const light = new THREE.DirectionalLight(0xfffaf0, 1.45);
             light.position.set(3, 2, 3.5);
             scene.add(light);
             scene.add(new THREE.AmbientLight(0x334155, 0.6));
@@ -1909,7 +1965,9 @@
             inspector.classList.add('open');
             ensureMoon3D();
             if (moonMat) {
-                moonMat.map = buildAdvancedMoonTexture(info.type);
+                const tex = buildAdvancedMoonTexture(info.type);
+                moonMat.map = tex;
+                moonMat.bumpMap = tex;
                 moonMat.needsUpdate = true;
             }
             inspector.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
