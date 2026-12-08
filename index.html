@@ -4,27 +4,37 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>JUPITER // 太陽系最大のガス惑星</title>
+    <!-- SNSシェア用OGP＆木星ファビコン -->
+    <meta property="og:title" content="JUPITER // 太陽系最大のガス惑星">
+    <meta property="og:description" content="太陽系で最も大きく重い惑星・木星の内部構造、大赤斑、ガリレオ衛星を3D地球儀とともに探索するアーカイブサイト。">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🪐</text></svg>">
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;700&family=Orbitron:wght@500;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=Orbitron:wght@500;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <style>
         :root {
             --bg-void: #020306;
-            --surface: rgba(12, 17, 30, 0.72);
-            --surface-active: rgba(22, 30, 52, 0.92);
+            --surface: rgba(12, 17, 30, 0.75);
+            --surface-active: rgba(22, 30, 52, 0.94);
             --border: rgba(255, 255, 255, 0.09);
             --text-primary: #f8fafc;
             --text-secondary: #94a3b8;
             --amber: #f59e0b;
             --amber-light: #fcd34d;
             --cyan: #38bdf8;
+            --red-spot: #ef4444;
         }
 
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
         }
 
         body {
@@ -49,18 +59,20 @@
             inset: 0;
             z-index: -2;
             background: 
-                radial-gradient(circle at 80% 25%, rgba(217, 119, 6, 0.14) 0%, transparent 50%),
-                radial-gradient(circle at 15% 85%, rgba(56, 189, 248, 0.08) 0%, transparent 50%);
+                radial-gradient(circle at 80% 20%, rgba(217, 119, 6, 0.14) 0%, transparent 50%),
+                radial-gradient(circle at 15% 60%, rgba(56, 189, 248, 0.07) 0%, transparent 50%),
+                radial-gradient(circle at 85% 85%, rgba(168, 85, 247, 0.07) 0%, transparent 50%);
             pointer-events: none;
         }
 
+        /* 上部HUDナビゲーション */
         .hud-bar {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 14px 28px;
+            padding: 12px 28px;
             border-bottom: 1px solid var(--border);
-            background: rgba(2, 3, 6, 0.82);
+            background: rgba(2, 3, 6, 0.85);
             backdrop-filter: blur(12px);
             font-family: 'JetBrains Mono', monospace;
             font-size: 0.75rem;
@@ -68,6 +80,7 @@
             position: sticky;
             top: 0;
             z-index: 100;
+            gap: 16px;
         }
 
         .hud-status {
@@ -75,6 +88,7 @@
             align-items: center;
             gap: 10px;
             color: var(--amber-light);
+            white-space: nowrap;
         }
 
         .pulse-dot {
@@ -91,20 +105,36 @@
             50% { opacity: 0.35; transform: scale(0.8); }
         }
 
+        .hud-nav {
+            display: flex;
+            gap: 18px;
+        }
+
+        .hud-nav a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .hud-nav a:hover {
+            color: var(--amber-light);
+        }
+
         .wrapper {
-            max-width: 980px;
+            max-width: 1000px;
             margin: 0 auto;
             padding: 40px 24px 100px;
         }
 
-        .hero {
-            margin-bottom: 72px;
+        section {
+            margin-bottom: 96px;
         }
 
+        /* ヒーローセクション */
         .hero-top {
             display: grid;
-            grid-template-columns: 1.15fr 0.85fr;
-            gap: 24px;
+            grid-template-columns: 1.1fr 0.9fr;
+            gap: 28px;
             align-items: center;
             margin-bottom: 44px;
         }
@@ -164,14 +194,22 @@
             font-size: 0.98rem;
         }
 
+        /* 3D地球儀木星＆操作HUDパネル */
         .globe-wrapper {
             position: relative;
             width: 100%;
-            aspect-ratio: 1 / 1;
-            max-width: 380px;
+            max-width: 400px;
             margin: 0 auto;
             display: flex;
             flex-direction: column;
+            align-items: center;
+        }
+
+        .canvas-box {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            display: flex;
             align-items: center;
             justify-content: center;
         }
@@ -181,32 +219,76 @@
             height: 100%;
             cursor: grab;
             touch-action: none;
-            filter: drop-shadow(0 0 42px rgba(217, 119, 6, 0.28));
+            filter: drop-shadow(0 0 42px rgba(217, 119, 6, 0.25));
         }
 
         #jupiter-3d:active {
             cursor: grabbing;
         }
 
-        .drag-hint {
+        .scale-badge {
             position: absolute;
-            bottom: 4px;
-            background: rgba(12, 17, 30, 0.75);
-            border: 1px solid rgba(245, 158, 11, 0.35);
-            color: var(--amber-light);
+            top: 8px;
+            right: 8px;
+            background: rgba(56, 189, 248, 0.15);
+            border: 1px solid rgba(56, 189, 248, 0.45);
+            color: #7dd3fc;
             font-family: 'JetBrains Mono', 'Noto Sans JP', monospace;
-            font-size: 0.72rem;
-            padding: 4px 14px;
-            border-radius: 20px;
+            font-size: 0.68rem;
+            padding: 4px 10px;
+            border-radius: 6px;
+            opacity: 0;
+            transform: translateY(-6px);
+            transition: all 0.3s ease;
             pointer-events: none;
-            backdrop-filter: blur(6px);
-            letter-spacing: 0.06em;
         }
 
+        .scale-badge.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* 3D操作ボタン群 */
+        .globe-controls {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 6px;
+            width: 100%;
+        }
+
+        .hud-btn {
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: #e2e8f0;
+            font-family: 'JetBrains Mono', 'Noto Sans JP', monospace;
+            font-size: 0.72rem;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            backdrop-filter: blur(8px);
+        }
+
+        .hud-btn:hover {
+            border-color: var(--amber);
+            color: var(--amber-light);
+            background: rgba(30, 41, 59, 0.95);
+        }
+
+        .hud-btn.active {
+            background: rgba(245, 158, 11, 0.2);
+            border-color: var(--amber);
+            color: var(--amber-light);
+            box-shadow: 0 0 12px rgba(245, 158, 11, 0.25);
+        }
+
+        /* 4列テレメトリグリッド（地球比較データ追加） */
         .telemetry-grid {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 18px;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
             perspective: 1000px;
         }
 
@@ -214,7 +296,7 @@
             background: var(--surface);
             border: 1px solid var(--border);
             border-radius: 14px;
-            padding: 22px;
+            padding: 20px;
             position: relative;
             overflow: hidden;
             backdrop-filter: blur(14px);
@@ -239,14 +321,14 @@
 
         .t-code {
             font-family: 'JetBrains Mono', monospace;
-            font-size: 0.7rem;
+            font-size: 0.68rem;
             color: var(--text-secondary);
             display: block;
             margin-bottom: 6px;
         }
 
         .t-label {
-            font-size: 0.85rem;
+            font-size: 0.82rem;
             color: #cbd5e1;
             display: block;
             margin-bottom: 4px;
@@ -254,23 +336,20 @@
 
         .t-val {
             font-family: 'Orbitron', 'Noto Sans JP', sans-serif;
-            font-size: 1.45rem;
+            font-size: 1.3rem;
             font-weight: 700;
             color: var(--amber-light);
             display: block;
         }
 
         .t-note {
-            font-size: 0.78rem;
+            font-size: 0.75rem;
             color: var(--text-secondary);
             margin-top: 4px;
             display: block;
         }
 
-        .structure-section {
-            margin-top: 40px;
-        }
-
+        /* セクション共通見出し */
         .sec-header {
             margin-bottom: 32px;
         }
@@ -296,6 +375,69 @@
             font-size: 0.98rem;
         }
 
+        /* 大赤斑・巨大嵐ハイライトバナー */
+        .grs-banner {
+            background: linear-gradient(135deg, rgba(127, 29, 29, 0.25) 0%, rgba(12, 17, 30, 0.85) 100%);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            border-radius: 18px;
+            padding: 32px;
+            backdrop-filter: blur(14px);
+            display: grid;
+            grid-template-columns: 1.3fr 0.7fr;
+            gap: 28px;
+            align-items: center;
+        }
+
+        .grs-badge {
+            display: inline-block;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            color: #fca5a5;
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid rgba(239, 68, 68, 0.35);
+            padding: 3px 10px;
+            border-radius: 4px;
+            margin-bottom: 12px;
+        }
+
+        .grs-banner h3 {
+            font-size: 1.45rem;
+            color: #ffffff;
+            margin-bottom: 12px;
+        }
+
+        .grs-banner p {
+            color: #cbd5e1;
+            font-size: 0.96rem;
+        }
+
+        .grs-metrics {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .grs-stat {
+            background: rgba(0, 0, 0, 0.45);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            padding: 14px 16px;
+        }
+
+        .grs-stat-label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            display: block;
+        }
+
+        .grs-stat-val {
+            font-family: 'Orbitron', 'Noto Sans JP', sans-serif;
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: #fca5a5;
+        }
+
+        /* インタラクティブ内部構造シミュレーター */
         .simulator-layout {
             display: grid;
             grid-template-columns: 320px 1fr;
@@ -483,6 +625,147 @@
             font-size: 0.95rem;
         }
 
+        /* ガリレオ衛星セクション */
+        .moons-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .moon-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 26px;
+            backdrop-filter: blur(12px);
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+            transition: transform 0.25s ease, border-color 0.25s ease;
+        }
+
+        .moon-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(255, 255, 255, 0.22);
+        }
+
+        .moon-orb {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            box-shadow: inset -12px -12px 20px rgba(0, 0, 0, 0.8), 0 0 20px rgba(255, 255, 255, 0.1);
+        }
+
+        /* 4つの衛星それぞれのリアルな色彩 */
+        .orb-io {
+            background: radial-gradient(circle at 30% 30%, #fef08a, #eab308 55%, #b45309 90%);
+        }
+        .orb-europa {
+            background: radial-gradient(circle at 30% 30%, #f8fafc, #cbd5e1 60%, #94a3b8 95%);
+            position: relative;
+            overflow: hidden;
+        }
+        .orb-europa::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(35deg, transparent 45%, rgba(185, 28, 28, 0.35) 48%, transparent 51%),
+                        linear-gradient(-40deg, transparent 55%, rgba(185, 28, 28, 0.3) 58%, transparent 61%);
+        }
+        .orb-ganymede {
+            background: radial-gradient(circle at 30% 30%, #cbd5e1, #64748b 60%, #334155 95%);
+        }
+        .orb-callisto {
+            background: radial-gradient(circle at 30% 30%, #94a3b8, #475569 60%, #1e293b 95%);
+        }
+
+        .moon-info h3 {
+            font-size: 1.2rem;
+            margin-bottom: 2px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .moon-en {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.72rem;
+            color: var(--text-secondary);
+            letter-spacing: 0.15em;
+            font-weight: 500;
+        }
+
+        .moon-tag {
+            display: inline-block;
+            font-size: 0.75rem;
+            color: var(--amber-light);
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .moon-info p {
+            color: #cbd5e1;
+            font-size: 0.92rem;
+            line-height: 1.7;
+        }
+
+        /* 探査機ジュノー ミッション年表 */
+        .timeline-box {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 32px 36px;
+            backdrop-filter: blur(12px);
+        }
+
+        .mission-list {
+            position: relative;
+            padding-left: 28px;
+            border-left: 2px solid rgba(56, 189, 248, 0.35);
+            display: flex;
+            flex-direction: column;
+            gap: 26px;
+        }
+
+        .mission-item {
+            position: relative;
+        }
+
+        .mission-item::before {
+            content: "";
+            position: absolute;
+            left: -35px;
+            top: 6px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--bg-void);
+            border: 3px solid var(--cyan);
+            box-shadow: 0 0 10px var(--cyan);
+        }
+
+        .mission-year {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--cyan);
+            letter-spacing: 0.1em;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .mission-item h4 {
+            font-size: 1.1rem;
+            color: #ffffff;
+            margin-bottom: 4px;
+        }
+
+        .mission-item p {
+            color: #cbd5e1;
+            font-size: 0.92rem;
+        }
+
         .reveal {
             opacity: 0;
             transform: translateY(24px);
@@ -505,12 +788,18 @@
             color: var(--text-secondary);
         }
 
-        @media (max-width: 820px) {
+        @media (max-width: 860px) {
+            .telemetry-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
             .hero-top {
                 grid-template-columns: 1fr;
             }
             .globe-wrapper {
-                max-width: 310px;
+                max-width: 340px;
+            }
+            .grs-banner {
+                grid-template-columns: 1fr;
             }
             .simulator-layout {
                 grid-template-columns: 1fr;
@@ -518,15 +807,24 @@
             .core-visualizer {
                 position: static;
             }
+            .moons-grid {
+                grid-template-columns: 1fr;
+            }
         }
 
-        @media (max-width: 700px) {
+        @media (max-width: 600px) {
+            .hud-nav {
+                display: none;
+            }
             .telemetry-grid {
                 grid-template-columns: 1fr;
             }
             .layer-card:hover,
             .layer-card.is-selected {
                 transform: translateY(-3px);
+            }
+            .timeline-box {
+                padding: 24px 20px;
             }
             footer {
                 flex-direction: column;
@@ -546,11 +844,19 @@
         <span class="pulse-dot"></span>
         <span>PROBE: JUNO // TARGET: JUPITER</span>
     </div>
+    <div class="hud-nav">
+        <a href="#overview">OVERVIEW</a>
+        <a href="#storm">GREAT RED SPOT</a>
+        <a href="#structure">STRUCTURE</a>
+        <a href="#moons">MOONS</a>
+        <a href="#mission">JUNO MISSION</a>
+    </div>
     <div>ORBIT: 5.2 AU</div>
 </nav>
 
 <main class="wrapper">
-    <section class="hero reveal active">
+    <!-- 1. ヒーロー＆3D地球儀シミュレーター -->
+    <section id="overview" class="hero reveal active">
         <div class="hero-top">
             <div>
                 <div class="eyebrow">SOLAR SYSTEM ARCHIVE</div>
@@ -565,10 +871,18 @@
                 </div>
             </div>
 
-            <!-- 指やマウスで回せる本格3D地球儀木星 -->
+            <!-- 3D木星＆地球サイズ比較＆カメラ操作HUD -->
             <div class="globe-wrapper">
-                <div id="jupiter-3d"></div>
-                <div class="drag-hint">👆 ドラッグ / スワイプで360°回転</div>
+                <div class="canvas-box">
+                    <div id="jupiter-3d"></div>
+                    <div class="scale-badge" id="scaleBadge">🔵 手前の小さな青い点が「地球」の実物大比率（直径 約1/11）</div>
+                </div>
+                <div class="globe-controls">
+                    <button class="hud-btn" id="btnFocusGRS">🎯 大赤斑を見る</button>
+                    <button class="hud-btn" id="btnToggleEarth">🌍 地球とサイズ比較</button>
+                    <button class="hud-btn" id="btnToggleSpin">⏸ 自転一時停止</button>
+                    <button class="hud-btn" id="btnResetView">↺ リセット</button>
+                </div>
             </div>
         </div>
 
@@ -591,10 +905,44 @@
                 <span class="t-val">-140 ℃</span>
                 <span class="t-note">極寒のアンモニア雲</span>
             </div>
+            <div class="telemetry-card tilt-card">
+                <span class="t-code">TELEMETRY // 04</span>
+                <span class="t-label">地球とのスケール比</span>
+                <span class="t-val">直径 約11倍</span>
+                <span class="t-note">地球が約1,300個入る体積</span>
+            </div>
         </div>
     </section>
 
-    <section class="structure-section">
+    <!-- 2. 大赤斑（巨大嵐）セクション -->
+    <section id="storm" class="reveal">
+        <div class="grs-banner">
+            <div>
+                <span class="grs-badge">ATMOSPHERIC PHENOMENON // GREAT RED SPOT</span>
+                <h3>数百年吹き荒れる超巨大台風「大赤斑」</h3>
+                <p>
+                    木星の南半球に浮かぶ象徴的な赤い渦「大赤斑（だいせきはん）」は、地球がすっぽり2〜3個飲み込まれてしまうほど巨大な高気圧性の嵐です。少なくとも350年以上前から観測され続けており、外周部では時速400kmを超える猛烈な風が反時計回りに吹き荒れています。
+                </p>
+            </div>
+            <div class="grs-metrics">
+                <div class="grs-stat">
+                    <span class="grs-stat-label">嵐のスケール</span>
+                    <span class="grs-stat-val">地球 約2〜3個分</span>
+                </div>
+                <div class="grs-stat">
+                    <span class="grs-stat-label">最大風速</span>
+                    <span class="grs-stat-val">時速 430 km以上</span>
+                </div>
+                <div class="grs-stat">
+                    <span class="grs-stat-label">継続期間</span>
+                    <span class="grs-stat-val">350年以上（観測史上）</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. インタラクティブ内部構造シミュレーター -->
+    <section id="structure" class="structure-section">
         <div class="sec-header reveal">
             <span class="sec-tag">// INTERACTIVE CROSS-SECTION</span>
             <h2>木星の内部はどうなっている？</h2>
@@ -671,6 +1019,82 @@
         </div>
     </section>
 
+    <!-- 4. ガリレオ衛星セクション -->
+    <section id="moons">
+        <div class="sec-header reveal">
+            <span class="sec-tag">// GALILEAN MOONS</span>
+            <h2>木星を周回する4つの巨大衛星</h2>
+            <p class="sec-sub">1610年にガリレオ・ガリレイが自作の望遠鏡で発見した、それぞれが惑星のように個性豊かな4つの衛星です。</p>
+        </div>
+
+        <div class="moons-grid">
+            <article class="moon-card reveal">
+                <div class="moon-orb orb-io" aria-hidden="true"></div>
+                <div class="moon-info">
+                    <h3>イオ <span class="moon-en">IO</span></h3>
+                    <span class="moon-tag">太陽系で最も活発な火山天体</span>
+                    <p>木星の強力な重力による潮汐力で内部が加熱され、400個以上の活火山が絶えず噴火しています。表面は噴出した硫黄によって黄色やオレンジ色に染まっています。</p>
+                </div>
+            </article>
+
+            <article class="moon-card reveal">
+                <div class="moon-orb orb-europa" aria-hidden="true"></div>
+                <div class="moon-info">
+                    <h3>エウロパ <span class="moon-en">EUROPA</span></h3>
+                    <span class="moon-tag">氷の下に広がる広大な海</span>
+                    <p>表面は厚さ数km〜数十kmの滑らかな氷の殻で覆われていますが、その下には地球の海よりも多くの水をたたえた液体の海があり、地球外生命体が存在する有力候補とされています。</p>
+                </div>
+            </article>
+
+            <article class="moon-card reveal">
+                <div class="moon-orb orb-ganymede" aria-hidden="true"></div>
+                <div class="moon-info">
+                    <h3>ガニメデ <span class="moon-en">GANYMEDE</span></h3>
+                    <span class="moon-tag">太陽系最大の衛星</span>
+                    <p>直径は約5,268kmあり、惑星である水星よりも大きな太陽系最大の衛星です。衛星としては唯一、独自の固有磁場を持っていることでも知られています。</p>
+                </div>
+            </article>
+
+            <article class="moon-card reveal">
+                <div class="moon-orb orb-callisto" aria-hidden="true"></div>
+                <div class="moon-info">
+                    <h3>カリスト <span class="moon-en">CALLISTO</span></h3>
+                    <span class="moon-tag">無数のクレーターが刻まれた古代の氷世界</span>
+                    <p>4つの衛星の中で最も外側を回っており、太陽系で最もクレーター密度が高い天体のひとつです。約40億年前の誕生当時の地形がそのまま残されています。</p>
+                </div>
+            </article>
+        </div>
+    </section>
+
+    <!-- 5. NASA探査機ジュノー ミッション年表 -->
+    <section id="mission" class="reveal">
+        <div class="sec-header">
+            <span class="sec-tag">// NASA JUNO MISSION</span>
+            <h2>探査機ジュノーが解き明かした木星の素顔</h2>
+            <p class="sec-sub">分厚い雲の下に隠された木星の内部構造や磁場を調査するNASAの探査ミッションの歩みです。</p>
+        </div>
+
+        <div class="timeline-box">
+            <div class="mission-list">
+                <div class="mission-item">
+                    <span class="mission-year">2011.08 // LAUNCH</span>
+                    <h4>ケープカナベラル空軍基地から打ち上げ</h4>
+                    <p>太陽から遠く離れた木星圏で活動するため、原子力電池ではなく3枚の巨大な太陽電池パネルを搭載した初の木星探査機として出発しました。</p>
+                </div>
+                <div class="mission-item">
+                    <span class="mission-year">2016.07 // ORBIT INSERTION</span>
+                    <h4>約5年の旅を経て木星の極軌道に投入</h4>
+                    <p>木星の強い放射線帯を避けながら雲頂からわずか数千km上空をかすめる極軌道に入り、高解像度カメラ「ジュノーカム」で極域の美しい渦を初撮影しました。</p>
+                </div>
+                <div class="mission-item">
+                    <span class="mission-year">2019 - PRESENT // CORE DISCOVERY</span>
+                    <h4>「ぼやけた核（希薄なコア）」の発見</h4>
+                    <p>重力場の精密測定により、木星の中心核が従来の想像のような硬い岩石の塊ではなく、液体金属水素と溶け合った巨大な「ぼやけた核」であることが判明しました。</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
     <footer>
         <span>SOLAR SYSTEM DATABASE // JUPITER</span>
         <span>TELEMETRY LINK: ACTIVE</span>
@@ -679,7 +1103,7 @@
 
 <script>
     // ==========================================
-    // 1. 本格3D地球儀木星（高精細プロシージャル・リアル嵐マップ）
+    // 1. 本格3D地球儀木星 ＋ 地球サイズ比較 ＋ カメラHUD制御
     // ==========================================
     (function init3DJupiter() {
         const container = document.getElementById('jupiter-3d');
@@ -687,17 +1111,17 @@
 
         const scene = new THREE.Scene();
         const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 1000);
-        camera.position.z = 3.15;
+        camera.position.z = 3.25;
 
         const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
         renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
         renderer.setSize(container.clientWidth || 340, container.clientHeight || 340);
         container.appendChild(renderer.domElement);
 
+        // 木星メッシュ
         const geometry = new THREE.SphereGeometry(1, 80, 80);
         geometry.scale(1, 0.935, 1);
 
-        // プロ仕様の高精細・連続全周木星テクスチャの生成
         function createProJupiterTexture() {
             const w = 2048;
             const h = 1024;
@@ -706,20 +1130,19 @@
             c.height = h;
             const ctx = c.getContext('2d');
 
-            // 豊かで深みのある木星の基本帯（ベルト＆ゾーン）カラー
             const bands = [
                 { stop: 0.00, color: '#362e26' },
                 { stop: 0.07, color: '#665545' },
                 { stop: 0.14, color: '#9e8568' },
-                { stop: 0.20, color: '#6d3f20' }, // 北北温帯縞
-                { stop: 0.26, color: '#d9c2a3' }, // 北温帯ゾーン
-                { stop: 0.32, color: '#8a3a16' }, // 北赤道縞 (NEB)
-                { stop: 0.40, color: '#f0e1cb' }, // 赤道ゾーン (EZ)
+                { stop: 0.20, color: '#6d3f20' },
+                { stop: 0.26, color: '#d9c2a3' },
+                { stop: 0.32, color: '#8a3a16' },
+                { stop: 0.40, color: '#f0e1cb' },
                 { stop: 0.47, color: '#d1b896' },
                 { stop: 0.53, color: '#e6d4bc' },
-                { stop: 0.59, color: '#822b10' }, // 南赤道縞 (SEB)
-                { stop: 0.67, color: '#e0ccaf' }, // 南熱帯ゾーン
-                { stop: 0.74, color: '#854b29' }, // 南温帯縞
+                { stop: 0.59, color: '#822b10' },
+                { stop: 0.67, color: '#e0ccaf' },
+                { stop: 0.74, color: '#854b29' },
                 { stop: 0.83, color: '#b59e82' },
                 { stop: 0.92, color: '#665242' },
                 { stop: 1.00, color: '#382c22' }
@@ -730,7 +1153,6 @@
             ctx.fillStyle = baseGrad;
             ctx.fillRect(0, 0, w, h);
 
-            // 緻密な大気の渦・乱流（横方向にシームレス結合）
             const twoPi = Math.PI * 2;
             for (let i = 0; i < 700; i++) {
                 const baseY = (i / 700) * h;
@@ -760,11 +1182,10 @@
                 ctx.stroke();
             }
 
-            // リアルな大赤斑（Great Red Spot）の緻密な描写
+            // 大赤斑（Great Red Spot）
             const grsX = 1320;
             const grsY = 640;
 
-            // 外側の巨大な渦巻きハロー
             const outerHalo = ctx.createRadialGradient(grsX, grsY, 30, grsX, grsY, 130);
             outerHalo.addColorStop(0, 'rgba(235, 210, 185, 0.7)');
             outerHalo.addColorStop(0.5, 'rgba(210, 175, 140, 0.35)');
@@ -774,7 +1195,6 @@
             ctx.ellipse(grsX, grsY, 130, 75, 0, 0, twoPi);
             ctx.fill();
 
-            // 大赤斑本体（深みのあるリッチな赤褐色・渦構造）
             const grsBody = ctx.createRadialGradient(grsX - 12, grsY - 6, 8, grsX, grsY, 90);
             grsBody.addColorStop(0, '#801d0a');
             grsBody.addColorStop(0.35, '#b83b1a');
@@ -786,7 +1206,6 @@
             ctx.ellipse(grsX, grsY, 96, 54, 0.05, 0, twoPi);
             ctx.fill();
 
-            // 大赤斑の中央にある「目（アイ）」の渦
             const grsEye = ctx.createRadialGradient(grsX - 4, grsY - 2, 2, grsX, grsY, 32);
             grsEye.addColorStop(0, '#f2d1b5');
             grsEye.addColorStop(0.5, '#d67a4d');
@@ -813,9 +1232,40 @@
 
         const jupiterMesh = new THREE.Mesh(geometry, material);
         jupiterMesh.rotation.z = 0.055;
-        jupiterMesh.rotation.y = -2.35; // 大赤斑が正面に見えるベストアングル
+        const defaultRotY = -2.35;
+        jupiterMesh.rotation.y = defaultRotY;
         scene.add(jupiterMesh);
 
+        // サイズ比較用の「地球」メッシュ（木星の半径1に対し約1/11 = 0.091）
+        function createEarthTexture() {
+            const c = document.createElement('canvas');
+            c.width = 256;
+            c.height = 128;
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = '#1d4ed8';
+            ctx.fillRect(0, 0, 256, 128);
+            // 大陸と雲の模様
+            ctx.fillStyle = '#22c55e';
+            ctx.beginPath(); ctx.arc(70, 50, 18, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(160, 75, 22, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(210, 45, 14, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = 'rgba(255,255,255,0.55)';
+            ctx.fillRect(0, 25, 256, 6);
+            ctx.fillRect(0, 85, 256, 5);
+            return new THREE.CanvasTexture(c);
+        }
+
+        const earthGeo = new THREE.SphereGeometry(0.091, 32, 32);
+        const earthMat = new THREE.MeshStandardMaterial({
+            map: createEarthTexture(),
+            roughness: 0.6
+        });
+        const earthMesh = new THREE.Mesh(earthGeo, earthMat);
+        earthMesh.position.set(1.18, -0.25, 0.35);
+        earthMesh.visible = false;
+        scene.add(earthMesh);
+
+        // ライティング
         const sunLight = new THREE.DirectionalLight(0xfffaf0, 1.4);
         sunLight.position.set(4.5, 1.8, 4.2);
         scene.add(sunLight);
@@ -823,14 +1273,21 @@
         const ambientLight = new THREE.AmbientLight(0x2d3748, 0.55);
         scene.add(ambientLight);
 
+        // 状態管理と操作イベント
         let isDragging = false;
+        let isPaused = false;
         let prevX = 0;
         let prevY = 0;
         let velX = 0.003;
         let velY = 0;
+        let targetCamZ = 3.25;
+        let targetRotY = null;
+        let targetRotX = null;
 
         const onPointerDown = (e) => {
             isDragging = true;
+            targetRotY = null;
+            targetRotX = null;
             prevX = e.clientX;
             prevY = e.clientY;
             velX = 0;
@@ -857,6 +1314,56 @@
         window.addEventListener('pointermove', onPointerMove);
         window.addEventListener('pointerup', onPointerUp);
 
+        // HUDコントロールボタンの動作
+        const btnFocusGRS = document.getElementById('btnFocusGRS');
+        const btnToggleEarth = document.getElementById('btnToggleEarth');
+        const btnToggleSpin = document.getElementById('btnToggleSpin');
+        const btnResetView = document.getElementById('btnResetView');
+        const scaleBadge = document.getElementById('scaleBadge');
+
+        btnFocusGRS.addEventListener('click', () => {
+            // 大赤斑が正面に来るように回転＆少しズーム
+            const currentRot = jupiterMesh.rotation.y;
+            const twoPi = Math.PI * 2;
+            const normalized = ((currentRot % twoPi) + twoPi) % twoPi;
+            const desired = ((-2.32 % twoPi) + twoPi) % twoPi;
+            let diff = desired - normalized;
+            if (diff > Math.PI) diff -= twoPi;
+            if (diff < -Math.PI) diff += twoPi;
+            targetRotY = currentRot + diff;
+            targetRotX = -0.18;
+            targetCamZ = 2.65;
+            isPaused = true;
+            btnToggleSpin.textContent = '▶ 自転再開';
+            btnToggleSpin.classList.add('active');
+        });
+
+        btnToggleEarth.addEventListener('click', () => {
+            earthMesh.visible = !earthMesh.visible;
+            btnToggleEarth.classList.toggle('active', earthMesh.visible);
+            scaleBadge.classList.toggle('visible', earthMesh.visible);
+            if (earthMesh.visible) {
+                targetCamZ = 3.65; // 両方が収まるように少し引く
+            } else {
+                targetCamZ = 3.25;
+            }
+        });
+
+        btnToggleSpin.addEventListener('click', () => {
+            isPaused = !isPaused;
+            btnToggleSpin.textContent = isPaused ? '▶ 自転再開' : '⏸ 自転一時停止';
+            btnToggleSpin.classList.toggle('active', isPaused);
+        });
+
+        btnResetView.addEventListener('click', () => {
+            targetRotY = defaultRotY;
+            targetRotX = 0;
+            targetCamZ = earthMesh.visible ? 3.65 : 3.25;
+            isPaused = false;
+            btnToggleSpin.textContent = '⏸ 自転一時停止';
+            btnToggleSpin.classList.remove('active');
+        });
+
         window.addEventListener('resize', () => {
             const size = container.clientWidth;
             if (size > 0) {
@@ -866,12 +1373,33 @@
 
         function animate3D() {
             requestAnimationFrame(animate3D);
-            if (!isDragging) {
-                jupiterMesh.rotation.y += velX;
+
+            // カメラズームの滑らかな補間
+            camera.position.z += (targetCamZ - camera.position.z) * 0.08;
+
+            // ターゲット角度への滑らかな回転
+            if (targetRotY !== null) {
+                jupiterMesh.rotation.y += (targetRotY - jupiterMesh.rotation.y) * 0.08;
+                if (Math.abs(targetRotY - jupiterMesh.rotation.y) < 0.005) targetRotY = null;
+            }
+            if (targetRotX !== null) {
+                jupiterMesh.rotation.x += (targetRotX - jupiterMesh.rotation.x) * 0.08;
+                if (Math.abs(targetRotX - jupiterMesh.rotation.x) < 0.005) targetRotX = null;
+            }
+
+            if (!isDragging && targetRotY === null) {
+                if (!isPaused) {
+                    jupiterMesh.rotation.y += velX;
+                    velX = velX * 0.96 + 0.003 * 0.04;
+                }
                 jupiterMesh.rotation.x = Math.max(-1.15, Math.min(1.15, jupiterMesh.rotation.x + velY));
-                velX = velX * 0.96 + 0.003 * 0.04;
                 velY *= 0.92;
             }
+
+            if (earthMesh.visible) {
+                earthMesh.rotation.y += 0.015;
+            }
+
             renderer.render(scene, camera);
         }
         animate3D();
