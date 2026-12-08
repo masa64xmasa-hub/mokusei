@@ -1982,9 +1982,9 @@
         jupiterMesh.rotation.y = defaultRotY;
         scene.add(jupiterMesh);
 
-        // 大赤斑のローカル球面座標（画面正面の南緯帯にある赤み・オレンジ系の渦に合わせて調整）
-        const grsLat = THREE.MathUtils.degToRad(-18);
-        const grsLon = THREE.MathUtils.degToRad(58);
+        // 大赤斑のローカル球面座標（左下の赤茶色の渦模様へ微調整）
+        const grsLat = THREE.MathUtils.degToRad(-24);
+        const grsLon = THREE.MathUtils.degToRad(36);
         const grsLocalPos = new THREE.Vector3(
             0.95 * Math.cos(grsLat) * Math.cos(grsLon),
             0.95 * 0.935 * Math.sin(grsLat),
