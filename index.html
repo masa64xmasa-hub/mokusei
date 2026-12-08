@@ -390,7 +390,7 @@
         /* TELEMETRY 01〜04 連動詳細＆スケール線パネル */
         .telemetry-detail-panel {
             margin-top: 18px;
-            background: rgba(10, 15, 28, 0.92);
+            background: rgba(10, 15, 28, 0.94);
             border: 1px solid rgba(56, 189, 248, 0.35);
             border-radius: 16px;
             padding: 24px 28px;
@@ -417,6 +417,7 @@
             gap: 12px;
             border-bottom: 1px solid var(--border);
             padding-bottom: 12px;
+            flex-wrap: wrap;
         }
 
         .td-title-wrap {
@@ -438,6 +439,31 @@
             color: #ffffff;
         }
 
+        .td-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .td-mode-btn {
+            background: rgba(56, 189, 248, 0.12);
+            border: 1px solid rgba(56, 189, 248, 0.38);
+            color: #7dd3fc;
+            font-family: 'JetBrains Mono', 'Noto Sans JP', monospace;
+            font-size: 0.7rem;
+            padding: 4px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .td-mode-btn:hover,
+        .td-mode-btn.active {
+            background: rgba(245, 158, 11, 0.22);
+            border-color: var(--amber);
+            color: var(--amber-light);
+        }
+
         .td-close {
             background: rgba(255, 255, 255, 0.06);
             border: 1px solid rgba(255, 255, 255, 0.14);
@@ -456,16 +482,33 @@
         }
 
         .td-line-stage {
-            background: rgba(2, 3, 6, 0.65);
-            border: 1px solid rgba(255, 255, 255, 0.07);
+            background: rgba(2, 3, 6, 0.72);
+            border: 1px solid rgba(255, 255, 255, 0.08);
             border-radius: 12px;
             padding: 18px 20px;
         }
 
         .td-line-svg {
             width: 100%;
-            height: 86px;
+            height: 104px;
             display: block;
+        }
+
+        .td-live-readout {
+            margin-top: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            font-family: 'JetBrains Mono', 'Noto Sans JP', monospace;
+            font-size: 0.72rem;
+            color: #94a3b8;
+        }
+
+        .td-live-timer {
+            color: var(--amber-light);
+            font-weight: 700;
         }
 
         .td-desc {
@@ -1231,11 +1274,18 @@
                     <span class="td-code" id="tdCode">TELEMETRY // 01</span>
                     <h3 class="td-title" id="tdTitle">太陽からの距離（5.2 AU スケール）</h3>
                 </div>
-                <button class="td-close" id="tdClose">閉じる [X]</button>
+                <div class="td-actions">
+                    <button class="td-mode-btn" id="tdSpeedBtn" style="display:none;">速度：体感プレビュー（約15秒）</button>
+                    <button class="td-close" id="tdClose">閉じる [X]</button>
+                </div>
             </div>
 
             <div class="td-line-stage">
-                <svg class="td-line-svg" id="tdSvg" viewBox="0 0 800 86" preserveAspectRatio="none"></svg>
+                <svg class="td-line-svg" id="tdSvg" viewBox="0 0 800 104" preserveAspectRatio="none"></svg>
+                <div class="td-live-readout" id="tdReadout">
+                    <span id="tdReadoutLeft">SCALE REFERENCE</span>
+                    <span class="td-live-timer" id="tdReadoutRight"></span>
+                </div>
             </div>
 
             <p class="td-desc" id="tdDesc"></p>
@@ -1476,105 +1526,248 @@
 
 <script>
     // ==========================================
-    // 0. TELEMETRY 01〜04 クリック時の線スケール表示
+    // 0. TELEMETRY 01〜04 クリック時のリアルスケール＆光線到達シミュレーター
     // ==========================================
     (function initTelemetryInteractive() {
         const cards = document.querySelectorAll('.telemetry-card');
         const panel = document.getElementById('telemetryPanel');
         const closeBtn = document.getElementById('tdClose');
+        const speedBtn = document.getElementById('tdSpeedBtn');
         const tdCode = document.getElementById('tdCode');
         const tdTitle = document.getElementById('tdTitle');
         const tdSvg = document.getElementById('tdSvg');
         const tdDesc = document.getElementById('tdDesc');
+        const tdReadoutLeft = document.getElementById('tdReadoutLeft');
+        const tdReadoutRight = document.getElementById('tdReadoutRight');
+
+        const TOTAL_SIM_SECONDS = 43 * 60; // 2,580秒（約43分）
+        const EARTH_SIM_SECONDS = 8 * 60 + 20; // 500秒（約8分20秒）
+
+        let activeKey = null;
+        let isPreviewMode = true; // true: 約15秒で43分を再現 / false: リアル時間（43分）
+        let simElapsedSeconds = 0;
+        let lastFrameTime = null;
+        let rafId = null;
+
+        function formatElapsedTime(sec) {
+            const clamped = Math.min(TOTAL_SIM_SECONDS, Math.max(0, sec));
+            const mins = Math.floor(clamped / 60);
+            const remSec = Math.floor(clamped % 60);
+            return `${mins}分 ${String(remSec).padStart(2, '0')}秒 / 43分00秒`;
+        }
+
+        function renderLightGraph(elapsedSec) {
+            const xStart = 70;
+            const xEnd = 730;
+            const span = xEnd - xStart; // 660px
+            const progress = Math.min(1, Math.max(0, elapsedSec / TOTAL_SIM_SECONDS));
+            const earthRatio = EARTH_SIM_SECONDS / TOTAL_SIM_SECONDS; // 約0.1938
+            const xEarth = xStart + span * earthRatio;
+            const xLight = xStart + span * progress;
+            const xTrailStart = Math.max(xStart, xLight - 90);
+            const distanceKm = Math.round((778000000) * progress);
+
+            const reachedEarth = elapsedSec >= EARTH_SIM_SECONDS;
+            const reachedJupiter = elapsedSec >= TOTAL_SIM_SECONDS;
+
+            tdSvg.innerHTML = `
+                <defs>
+                    <linearGradient id="lightBeamGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#fde047" stop-opacity="0.05"/>
+                        <stop offset="70%" stop-color="#facc15" stop-opacity="0.65"/>
+                        <stop offset="100%" stop-color="#ffffff" stop-opacity="1"/>
+                    </linearGradient>
+                    <filter id="photonGlow" x="-40%" y="-40%" width="180%" height="180%">
+                        <feGaussianBlur stdDeviation="4" result="blur"/>
+                        <feMerge>
+                            <feMergeNode in="blur"/>
+                            <feMergeNode in="SourceGraphic"/>
+                        </feMerge>
+                    </filter>
+                </defs>
+
+                <!-- 基準軌道線 -->
+                <line x1="${xStart}" y1="52" x2="${xEnd}" y2="52" stroke="rgba(148,163,184,0.25)" stroke-width="2" stroke-dasharray="5,5"/>
+                <line x1="${xStart}" y1="52" x2="${xEarth}" y2="52" stroke="rgba(56,189,248,0.45)" stroke-width="2.5"/>
+                <line x1="${xEarth}" y1="52" x2="${xEnd}" y2="52" stroke="rgba(245,158,11,0.4)" stroke-width="2.5"/>
+
+                <!-- 光線トレイル -->
+                <line x1="${xTrailStart}" y1="52" x2="${xLight}" y2="52" stroke="url(#lightBeamGrad)" stroke-width="5" stroke-linecap="round"/>
+
+                <!-- 太陽（発進点） -->
+                <circle cx="${xStart}" cy="52" r="11" fill="rgba(251,191,36,0.18)" stroke="#fcd34d" stroke-width="2.5"/>
+                <circle cx="${xStart}" cy="52" r="4" fill="#fef08a"/>
+
+                <!-- 地球通過ポイント -->
+                <line x1="${xEarth}" y1="38" x2="${xEarth}" y2="66" stroke="${reachedEarth ? '#38bdf8' : 'rgba(56,189,248,0.55)'}" stroke-width="2"/>
+                <circle cx="${xEarth}" cy="52" r="5" fill="${reachedEarth ? '#38bdf8' : '#0f172a'}" stroke="#38bdf8" stroke-width="2"/>
+
+                <!-- 木星到達ポイント -->
+                <line x1="${xEnd}" y1="36" x2="${xEnd}" y2="68" stroke="${reachedJupiter ? '#fcd34d' : 'rgba(245,158,11,0.65)'}" stroke-width="2.5"/>
+                <circle cx="${xEnd}" cy="52" r="8" fill="${reachedJupiter ? 'rgba(245,158,11,0.35)' : 'rgba(245,158,11,0.12)'}" stroke="#f59e0b" stroke-width="2.5"/>
+
+                <!-- 進行中の光パルス -->
+                <circle cx="${xLight}" cy="52" r="6.5" fill="#ffffff" stroke="#fde047" stroke-width="2.5" filter="url(#photonGlow)"/>
+
+                <!-- ラベル -->
+                <text x="${xStart}" y="24" fill="#fcd34d" font-size="11" font-family="JetBrains Mono, Noto Sans JP, sans-serif" text-anchor="middle">太陽 (0分 / 0km)</text>
+                <text x="${xEarth}" y="24" fill="#7dd3fc" font-size="11" font-family="JetBrains Mono, Noto Sans JP, sans-serif" text-anchor="middle">地球通過 (約8分20秒)</text>
+                <text x="${xEnd}" y="24" fill="#fcd34d" font-size="11" font-family="JetBrains Mono, Noto Sans JP, sans-serif" text-anchor="middle">木星到達 (約43分)</text>
+
+                <text x="${xStart}" y="88" fill="#cbd5e1" font-size="11" font-family="JetBrains Mono, Noto Sans JP, sans-serif" text-anchor="start">光速 約30万km/s</text>
+                <text x="${xLight}" y="88" fill="#fef08a" font-size="11" font-family="JetBrains Mono, Noto Sans JP, sans-serif" text-anchor="middle">進行距離: 約 ${(distanceKm / 10000).toFixed(0)}万 km</text>
+                <text x="${xEnd}" y="88" fill="#94a3b8" font-size="11" font-family="JetBrains Mono, Noto Sans JP, sans-serif" text-anchor="end">7億7,800万km</text>
+            `;
+
+            tdReadoutLeft.textContent = reachedJupiter
+                ? 'STATUS: 木星軌道へ到達（約43分経過）'
+                : reachedEarth
+                    ? 'STATUS: 地球軌道を通過し木星へ向けて航行中'
+                    : 'STATUS: 太陽を出発し地球軌道へ接近中';
+            tdReadoutRight.textContent = `${formatElapsedTime(elapsedSec)} (${(progress * 100).toFixed(1)}%)`;
+        }
+
+        function tickLightAnimation(now) {
+            if (lastFrameTime === null) lastFrameTime = now;
+            const dt = (now - lastFrameTime) / 1000;
+            lastFrameTime = now;
+
+            if (activeKey === '02' && panel.classList.contains('open')) {
+                // 体感プレビューは約15秒で43分（2580秒）が経過、リアルモードは1秒=1秒
+                const rate = isPreviewMode ? (TOTAL_SIM_SECONDS / 15) : 1;
+                simElapsedSeconds += dt * rate;
+                if (simElapsedSeconds > TOTAL_SIM_SECONDS + 90) {
+                    simElapsedSeconds = 0;
+                }
+                renderLightGraph(simElapsedSeconds);
+            }
+            rafId = requestAnimationFrame(tickLightAnimation);
+        }
+
+        rafId = requestAnimationFrame(tickLightAnimation);
 
         const telemetryInfo = {
             '01': {
                 code: 'TELEMETRY // 01',
                 title: '太陽からの距離（太陽〜地球を 1.0 AU とした比率）',
                 desc: '太陽から地球までの平均距離（約1億4,960万km = 1.0 AU）を基準にすると、木星は約5.2 AU（約7億7,800万km）離れています。下の線は「太陽」から「地球（1.0）」を経て「木星（5.2）」までの距離比を線で表したものです。',
+                readoutLeft: 'DISTANCE RATIO // 1.0 AU vs 5.2 AU',
+                readoutRight: '地球〜木星間：約4.2 AU（約6.28億km）',
                 svg: `
-                    <line x1="60" y1="44" x2="740" y2="44" stroke="rgba(148,163,184,0.35)" stroke-width="1.5" stroke-dasharray="4,4"/>
-                    <line x1="60" y1="44" x2="190" y2="44" stroke="#38bdf8" stroke-width="2.5"/>
-                    <line x1="190" y1="44" x2="740" y2="44" stroke="#f59e0b" stroke-width="2.5"/>
-                    <circle cx="60" cy="44" r="10" fill="none" stroke="#fcd34d" stroke-width="2.5"/>
-                    <line x1="190" y1="36" x2="190" y2="52" stroke="#38bdf8" stroke-width="2"/>
-                    <circle cx="190" cy="44" r="4.5" fill="#38bdf8"/>
-                    <line x1="740" y1="34" x2="740" y2="54" stroke="#f59e0b" stroke-width="2"/>
-                    <circle cx="740" cy="44" r="7" fill="none" stroke="#f59e0b" stroke-width="2.5"/>
-                    <text x="60" y="72" fill="#fcd34d" font-size="11" font-family="JetBrains Mono, Noto Sans JP, sans-serif" text-anchor="middle">太陽 (0 AU)</text>
-                    <text x="190" y="22" fill="#7dd3fc" font-size="11" font-family="JetBrains Mono, Noto Sans JP, sans-serif" text-anchor="middle">地球 (1.0 AU)</text>
-                    <text x="465" y="34" fill="#fcd34d" font-size="11" font-family="JetBrains Mono, Noto Sans JP, sans-serif" text-anchor="middle">約 4.2 AU の隔たり</text>
-                    <text x="740" y="72" fill="#fcd34d" font-size="11" font-family="JetBrains Mono, Noto Sans JP, sans-serif" text-anchor="middle">木星 (5.2 AU / 約7.78億km)</text>
-                `
-            },
-            '02': {
-                code: 'TELEMETRY // 02',
-                title: '太陽光が届く時間（光速 約30万km/s での到達線）',
-                desc: '太陽の表面を放たれた光は、秒速約30万kmで宇宙空間を進みます。地球までは約8分20秒で届きますが、その約5.2倍の距離にある木星へはおよそ43分かかります。',
-                svg: `
-                    <line x1="70" y1="44" x2="730" y2="44" stroke="rgba(148,163,184,0.3)" stroke-width="1.5"/>
-                    <line x1="70" y1="44" x2="198" y2="44" stroke="#38bdf8" stroke-width="2.5"/>
-                    <line x1="198" y1="44" x2="730" y2="44" stroke="#fcd34d" stroke-width="2.5"/>
-                    <circle cx="70" cy="44" r="9" fill="none" stroke="#fcd34d" stroke-width="2.5"/>
-                    <line x1="198" y1="36" x2="198" y2="52" stroke="#38bdf8" stroke-width="2"/>
-                    <line x1="730" y1="36" x2="730" y2="52" stroke="#fcd34d" stroke-width="2"/>
-                    <text x="70" y="72" fill="#cbd5e1" font-size="11" font-family="JetBrains Mono, Noto Sans JP, sans-serif" text-anchor="middle">発進 (0分)</text>
-                    <text x="198" y="22" fill="#7dd3fc" font-size="11" font-family="JetBrains Mono, Noto Sans JP, sans-serif" text-anchor="middle">地球到達 (約8分20秒)</text>
-                    <text x="730" y="72" fill="#fcd34d" font-size="11" font-family="JetBrains Mono, Noto Sans JP, sans-serif" text-anchor="middle">木星到達 (約43分)</text>
+                    <line x1="60" y1="52" x2="740" y2="52" stroke="rgba(148,163,184,0.28)" stroke-width="2" stroke-dasharray="4,4"/>
+                    <line x1="60" y1="52" x2="190" y2="52" stroke="#38bdf8" stroke-width="3.5"/>
+                    <line x1="190" y1="52" x2="740" y2="52" stroke="#f59e0b" stroke-width="3.5"/>
+                    <circle cx="60" cy="52" r="11" fill="rgba(252,211,77,0.18)" stroke="#fcd34d" stroke-width="2.5"/>
+                    <line x1="190" y1="38" x2="190" y2="66" stroke="#38bdf8" stroke-width="2"/>
+                    <circle cx="190" cy="52" r="5" fill="#38bdf8"/>
+                    <line x1="740" y1="36" x2="740" y2="68" stroke="#f59e0b" stroke-width="2.5"/>
+                    <circle cx="740" cy="52" r="8" fill="rgba(245,158,11,0.2)" stroke="#f59e0b" stroke-width="2.5"/>
+                    <text x="60" y="24" fill="#fcd34d" font-size="11" font-family="JetBrains Mono, Noto Sans JP, sans-serif" text-anchor="middle">太陽 (0 AU)</text>
+                    <text x="190" y="24" fill="#7dd3fc" font-size="11" font-family="JetBrains Mono, Noto Sans JP, sans-serif" text-anchor="middle">地球 (1.0 AU)</text>
+                    <text x="465" y="40" fill="#fcd34d" font-size="11" font-family="JetBrains Mono, Noto Sans JP, sans-serif" text-anchor="middle">約 4.2 AU の隔たり</text>
+                    <text x="740" y="24" fill="#fcd34d" font-size="11" font-family="JetBrains Mono, Noto Sans JP, sans-serif" text-anchor="middle">木星 (5.2 AU)</text>
+                    <text x="190" y="88" fill="#94a3b8" font-size="11" font-family="JetBrains Mono, Noto Sans JP, sans-serif" text-anchor="middle">約1.496億km</text>
+                    <text x="740" y="88" fill="#cbd5e1" font-size="11" font-family="JetBrains Mono, Noto Sans JP, sans-serif" text-anchor="end">約7億7,800万km</text>
                 `
             },
             '03': {
                 code: 'TELEMETRY // 03',
                 title: '雲上層の平均気温（約 -140℃ 温度スケール線）',
                 desc: '太陽から遠く離れているため、木星の雲の上層（アンモニアの氷の雲が浮かぶあたり）は平均約-140℃という極寒の世界です。ただし内部の熱も存在し、深い層へ進むほど温度は高くなります。',
+                readoutLeft: 'THERMAL SCALE // CLOUD TOP vs EARTH',
+                readoutRight: '木星雲上層と地球平均の差：約155℃',
                 svg: `
-                    <line x1="80" y1="44" x2="720" y2="44" stroke="rgba(148,163,184,0.35)" stroke-width="2"/>
-                    <line x1="560" y1="44" x2="720" y2="44" stroke="#38bdf8" stroke-width="3"/>
-                    <line x1="220" y1="44" x2="560" y2="44" stroke="#38bdf8" stroke-width="3"/>
-                    <line x1="220" y1="35" x2="220" y2="53" stroke="#38bdf8" stroke-width="2"/>
-                    <line x1="560" y1="35" x2="560" y2="53" stroke="#94a3b8" stroke-width="2"/>
-                    <line x1="720" y1="35" x2="720" y2="53" stroke="#f59e0b" stroke-width="2"/>
-                    <text x="220" y="22" fill="#7dd3fc" font-size="11" font-family="JetBrains Mono, Noto Sans JP, sans-serif" text-anchor="middle">木星 雲上層 (約 -140℃)</text>
-                    <text x="560" y="22" fill="#cbd5e1" font-size="11" font-family="JetBrains Mono, Noto Sans JP, sans-serif" text-anchor="middle">水の融点 (0℃)</text>
-                    <text x="720" y="72" fill="#fcd34d" font-size="11" font-family="JetBrains Mono, Noto Sans JP, sans-serif" text-anchor="middle">地球平均 (約 +15℃)</text>
+                    <defs>
+                        <linearGradient id="tempScaleGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%" stop-color="#38bdf8"/>
+                            <stop offset="65%" stop-color="#94a3b8"/>
+                            <stop offset="100%" stop-color="#f59e0b"/>
+                        </linearGradient>
+                    </defs>
+                    <line x1="80" y1="52" x2="720" y2="52" stroke="url(#tempScaleGrad)" stroke-width="3.5" stroke-linecap="round"/>
+                    <line x1="200" y1="38" x2="200" y2="66" stroke="#38bdf8" stroke-width="2.5"/>
+                    <circle cx="200" cy="52" r="5" fill="#38bdf8"/>
+                    <line x1="540" y1="38" x2="540" y2="66" stroke="#e2e8f0" stroke-width="2"/>
+                    <circle cx="540" cy="52" r="4.5" fill="#e2e8f0"/>
+                    <line x1="620" y1="38" x2="620" y2="66" stroke="#f59e0b" stroke-width="2.5"/>
+                    <circle cx="620" cy="52" r="5" fill="#f59e0b"/>
+                    <text x="200" y="24" fill="#7dd3fc" font-size="11" font-family="JetBrains Mono, Noto Sans JP, sans-serif" text-anchor="middle">木星 雲上層 (約 -140℃)</text>
+                    <text x="540" y="24" fill="#e2e8f0" font-size="11" font-family="JetBrains Mono, Noto Sans JP, sans-serif" text-anchor="middle">水の融点 (0℃)</text>
+                    <text x="620" y="88" fill="#fcd34d" font-size="11" font-family="JetBrains Mono, Noto Sans JP, sans-serif" text-anchor="middle">地球平均 (約 +15℃)</text>
+                    <text x="80" y="88" fill="#7dd3fc" font-size="11" font-family="JetBrains Mono, Noto Sans JP, sans-serif" text-anchor="start">極寒域</text>
                 `
             },
             '04': {
                 code: 'TELEMETRY // 04',
                 title: '地球とのスケール比（直径 約11倍 / 体積 約1,300倍）',
                 desc: '木星の赤道直径は約14万2,984kmで、地球（約1万2,742km）の約11倍あります。直径が約11倍になることで、体積は地球が約1,300個入るほどの圧倒的なスケールになります。',
+                readoutLeft: 'DIAMETER RATIO // 1 : 11.2',
+                readoutRight: 'VOLUME RATIO // 地球 約1,300個分',
                 svg: `
-                    <line x1="70" y1="44" x2="730" y2="44" stroke="rgba(148,163,184,0.25)" stroke-width="1.5"/>
-                    <line x1="70" y1="30" x2="70" y2="58" stroke="#fcd34d" stroke-width="2.5"/>
-                    <line x1="730" y1="30" x2="730" y2="58" stroke="#fcd34d" stroke-width="2.5"/>
-                    <line x1="70" y1="44" x2="730" y2="44" stroke="#fcd34d" stroke-width="2.5"/>
-                    <line x1="70" y1="44" x2="130" y2="44" stroke="#38bdf8" stroke-width="4"/>
-                    <line x1="130" y1="38" x2="130" y2="50" stroke="#38bdf8" stroke-width="2"/>
-                    <text x="100" y="22" fill="#7dd3fc" font-size="11" font-family="JetBrains Mono, Noto Sans JP, sans-serif" text-anchor="middle">地球 (1)</text>
-                    <text x="430" y="34" fill="#fcd34d" font-size="11" font-family="JetBrains Mono, Noto Sans JP, sans-serif" text-anchor="middle">木星 直径比 約11倍（約14.3万km）</text>
-                    <text x="730" y="72" fill="#cbd5e1" font-size="11" font-family="JetBrains Mono, Noto Sans JP, sans-serif" text-anchor="end">体積比：地球 約1,300個分</text>
+                    <line x1="70" y1="52" x2="730" y2="52" stroke="rgba(148,163,184,0.25)" stroke-width="2"/>
+                    <line x1="70" y1="34" x2="70" y2="70" stroke="#fcd34d" stroke-width="2.5"/>
+                    <line x1="730" y1="34" x2="730" y2="70" stroke="#fcd34d" stroke-width="2.5"/>
+                    <line x1="70" y1="52" x2="730" y2="52" stroke="#f59e0b" stroke-width="3.5"/>
+                    <line x1="70" y1="52" x2="129" y2="52" stroke="#38bdf8" stroke-width="5"/>
+                    <line x1="129" y1="42" x2="129" y2="62" stroke="#38bdf8" stroke-width="2.5"/>
+                    <text x="100" y="24" fill="#7dd3fc" font-size="11" font-family="JetBrains Mono, Noto Sans JP, sans-serif" text-anchor="middle">地球 (1)</text>
+                    <text x="430" y="40" fill="#fcd34d" font-size="11" font-family="JetBrains Mono, Noto Sans JP, sans-serif" text-anchor="middle">木星 直径比 約11倍（約142,984 km）</text>
+                    <text x="70" y="88" fill="#7dd3fc" font-size="11" font-family="JetBrains Mono, Noto Sans JP, sans-serif" text-anchor="start">地球直径：約12,742 km</text>
+                    <text x="730" y="88" fill="#cbd5e1" font-size="11" font-family="JetBrains Mono, Noto Sans JP, sans-serif" text-anchor="end">体積比：地球 約1,300個分</text>
                 `
             }
         };
 
-        function selectTelemetry(key) {
-            const info = telemetryInfo[key];
-            if (!info) return;
+        function updateSpeedButtonText() {
+            speedBtn.textContent = isPreviewMode
+                ? '速度：体感プレビュー（約15秒）'
+                : '速度：リアル時間（43分）';
+            speedBtn.classList.toggle('active', !isPreviewMode);
+        }
 
-            const alreadySelected = document.querySelector(`.telemetry-card[data-telemetry="${key}"]`)?.classList.contains('is-selected');
-            if (alreadySelected && panel.classList.contains('open')) {
+        function selectTelemetry(key) {
+            const alreadySelected = activeKey === key && panel.classList.contains('open');
+            if (alreadySelected) {
                 panel.classList.remove('open');
                 cards.forEach(c => c.classList.remove('is-selected'));
+                activeKey = null;
                 return;
             }
 
+            activeKey = key;
             cards.forEach(c => c.classList.toggle('is-selected', c.dataset.telemetry === key));
-            tdCode.textContent = info.code;
-            tdTitle.textContent = info.title;
-            tdSvg.innerHTML = info.svg;
-            tdDesc.textContent = info.desc;
+
+            if (key === '02') {
+                tdCode.textContent = 'TELEMETRY // 02';
+                tdTitle.textContent = '太陽光が届く時間（光速 約30万km/s でのリアルタイム到達）';
+                tdDesc.textContent = '太陽の表面を放たれた光は、秒速約30万kmで宇宙空間を進みます。地球までは約8分20秒で届きますが、その約5.2倍の距離にある木星へはおよそ43分かかります。右上のボタンで「体感プレビュー（約15秒）」と「リアル時間（43分）」を切り替えられます。';
+                speedBtn.style.display = 'inline-block';
+                simElapsedSeconds = 0;
+                lastFrameTime = null;
+                updateSpeedButtonText();
+                renderLightGraph(0);
+            } else {
+                const info = telemetryInfo[key];
+                if (!info) return;
+                speedBtn.style.display = 'none';
+                tdCode.textContent = info.code;
+                tdTitle.textContent = info.title;
+                tdSvg.innerHTML = info.svg;
+                tdDesc.textContent = info.desc;
+                tdReadoutLeft.textContent = info.readoutLeft;
+                tdReadoutRight.textContent = info.readoutRight;
+            }
+
             panel.classList.add('open');
         }
+
+        speedBtn.addEventListener('click', () => {
+            isPreviewMode = !isPreviewMode;
+            simElapsedSeconds = 0;
+            lastFrameTime = null;
+            updateSpeedButtonText();
+            renderLightGraph(0);
+        });
 
         cards.forEach(card => {
             card.addEventListener('click', () => selectTelemetry(card.dataset.telemetry));
@@ -1583,6 +1776,7 @@
         closeBtn.addEventListener('click', () => {
             panel.classList.remove('open');
             cards.forEach(c => c.classList.remove('is-selected'));
+            activeKey = null;
         });
     })();
 
@@ -1605,7 +1799,6 @@
         const geometry = new THREE.SphereGeometry(0.95, 96, 96);
         geometry.scale(1, 0.935, 1);
 
-        // 読み込み失敗時用フォールバック木星テクスチャ
         function createRefinedJupiterTexture() {
             const w = 1024;
             const h = 512;
@@ -1643,7 +1836,6 @@
             metalness: 0.04
         });
 
-        // textures/jupiter.jpeg を読み込み
         textureLoader.load(
             './textures/jupiter.jpeg?v=2',
             (loadedTex) => {
@@ -1658,12 +1850,10 @@
 
         const jupiterMesh = new THREE.Mesh(geometry, material);
         jupiterMesh.rotation.z = 0.055;
-        // jupiter.jpeg の大赤斑が正面付近に見える初期角度
         const defaultRotY = -0.35;
         jupiterMesh.rotation.y = defaultRotY;
         scene.add(jupiterMesh);
 
-        // 読み込み失敗時用フォールバック地球テクスチャ
         function createRealisticEarthTexture() {
             const w = 256;
             const h = 128;
@@ -1687,7 +1877,6 @@
             metalness: 0.05
         });
 
-        // textures/earth.jpeg を読み込み（キャッシュ回避＆確実な反映）
         textureLoader.load(
             './textures/earth.jpeg?v=2',
             (loadedEarthTex) => {
@@ -1778,7 +1967,6 @@
             const currentRot = jupiterMesh.rotation.y;
             const twoPi = Math.PI * 2;
             const normalized = ((currentRot % twoPi) + twoPi) % twoPi;
-            // jupiter.jpeg の大赤斑（画像左側付近）が正面に来る角度
             const desired = ((-0.32 % twoPi) + twoPi) % twoPi;
             let diff = desired - normalized;
             if (diff > Math.PI) diff -= twoPi;
