@@ -1400,7 +1400,7 @@
                         <span class="moon-inspect-hint">3D / 詳細を見る</span>
                     </h3>
                     <span class="moon-tag">無数のクレーターが刻まれた古代の氷世界</span>
-                    <p>4つの衛星の中で最も外側を回っており、太陽系で最もクレーター密度が高い天体のひとつです。約40億年前の誕生当時の地形がそのまま残されています。</p>
+                    <p>4つの衛星の中で最も外側を公転しており、太陽系で最もクレーター密度が高い天体のひとつです。約40億年前の誕生当時の地形がそのまま残されています。</p>
                 </div>
             </article>
         </div>
@@ -1645,10 +1645,11 @@
 
         // textures/jupiter.jpeg を読み込み
         textureLoader.load(
-            './textures/jupiter.jpeg',
+            './textures/jupiter.jpeg?v=2',
             (loadedTex) => {
                 loadedTex.wrapS = THREE.RepeatWrapping;
                 loadedTex.wrapT = THREE.ClampToEdgeWrapping;
+                loadedTex.needsUpdate = true;
                 material.map = loadedTex;
                 material.bumpMap = loadedTex;
                 material.needsUpdate = true;
@@ -1686,14 +1687,19 @@
             metalness: 0.05
         });
 
-        // textures/earth.jpeg を読み込み
+        // textures/earth.jpeg を読み込み（キャッシュ回避＆確実な反映）
         textureLoader.load(
-            './textures/earth.jpeg',
+            './textures/earth.jpeg?v=2',
             (loadedEarthTex) => {
                 loadedEarthTex.wrapS = THREE.RepeatWrapping;
                 loadedEarthTex.wrapT = THREE.ClampToEdgeWrapping;
+                loadedEarthTex.needsUpdate = true;
                 earthMat.map = loadedEarthTex;
                 earthMat.needsUpdate = true;
+            },
+            undefined,
+            (err) => {
+                console.warn('earth.jpeg の読み込みに失敗しました:', err);
             }
         );
 
@@ -1860,7 +1866,7 @@
                 orbit: '約 1.77 日',
                 temp: '約 -143 ℃',
                 desc: '木星に最も近い巨大衛星で、木星や他の衛星との重力相互作用によって内部が激しく揉まれ、太陽系で最も火山活動が活発な天体となっています。硫黄や二酸化硫黄の噴出物によって黄色やオレンジ、白の模様が描かれ、クレーターは次々と溶岩で塗りつぶされます。',
-                file: './textures/io.jpeg',
+                file: './textures/io.jpeg?v=2',
                 type: 'io'
             },
             europa: {
@@ -1870,7 +1876,7 @@
                 orbit: '約 3.55 日',
                 temp: '約 -160 ℃',
                 desc: '表面は水氷の殻で覆われており、太陽系天体の中でもトップクラスに滑らかな地形を持ちます。赤褐色に見える筋状の模様（リネア）の地下には広大な液体の海が広がっているとされ、熱水噴出孔と生命の可能性が注目されています。',
-                file: './textures/europa.jpeg',
+                file: './textures/europa.jpeg?v=2',
                 type: 'europa'
             },
             ganymede: {
@@ -1880,7 +1886,7 @@
                 orbit: '約 7.15 日',
                 temp: '約 -163 ℃',
                 desc: '惑星である水星よりも大きな、太陽系最大の衛星です。岩石と氷から成り、明るい氷の地形と暗い古い地形が入り組んでいます。衛星でありながら独自の磁気圏を持つ特別な天体です。',
-                file: './textures/ganymede.jpeg',
+                file: './textures/ganymede.jpeg?v=2',
                 type: 'ganymede'
             },
             callisto: {
@@ -1890,7 +1896,7 @@
                 orbit: '約 16.69 日',
                 temp: '約 -139 ℃',
                 desc: 'ガリレオ衛星の中で最も外側を公転する天体です。地質活動がほとんど起きていないため、太陽系誕生初期からの無数のクレーターがそのまま刻まれた「古代のタイムカプセル」のような姿をしています。',
-                file: './textures/callisto.jpeg',
+                file: './textures/callisto.jpeg?v=2',
                 type: 'callisto'
             }
         };
@@ -1995,6 +2001,7 @@
                 moonLoader.load(info.file, (loadedTex) => {
                     loadedTex.wrapS = THREE.RepeatWrapping;
                     loadedTex.wrapT = THREE.ClampToEdgeWrapping;
+                    loadedTex.needsUpdate = true;
                     moonMat.map = loadedTex;
                     moonMat.bumpMap = loadedTex;
                     moonMat.needsUpdate = true;
