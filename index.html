@@ -10,8 +10,8 @@
     <style>
         :root {
             --bg-void: #030408;
-            --surface: rgba(12, 16, 28, 0.7);
-            --surface-hover: rgba(20, 27, 46, 0.85);
+            --surface: rgba(12, 16, 28, 0.75);
+            --surface-hover: rgba(20, 27, 46, 0.9);
             --border: rgba(255, 255, 255, 0.08);
             --border-glow: rgba(245, 158, 11, 0.4);
             --text-primary: #f8fafc;
@@ -37,75 +37,51 @@
             position: relative;
         }
 
-        /* 背景のグリッド＆星空エフェクト */
+        /* 背景の星空エフェクト */
         .space-bg {
             position: fixed;
             inset: 0;
             z-index: -2;
             background: 
-                radial-gradient(circle at 85% 15%, rgba(217, 119, 6, 0.15) 0%, transparent 45%),
-                radial-gradient(circle at 10% 80%, rgba(56, 189, 248, 0.08) 0%, transparent 50%),
-                linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+                radial-gradient(circle at 85% 15%, rgba(217, 119, 6, 0.12) 0%, transparent 45%),
+                radial-gradient(circle at 10% 80%, rgba(56, 189, 248, 0.06) 0%, transparent 50%),
+                linear-gradient(rgba(255, 255, 255, 0.015) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.015) 1px, transparent 1px);
             background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
         }
 
-        /* 回転する木星のCSSアート */
+        /* 本物の木星画像を使ったリアルな球体表現 */
         .planet-container {
             position: fixed;
-            top: -120px;
-            right: -120px;
-            width: 480px;
-            height: 480px;
+            top: -140px;
+            right: -140px;
+            width: 520px;
+            height: 520px;
             z-index: -1;
             pointer-events: none;
-            opacity: 0.65;
+            opacity: 0.75;
         }
 
         .jupiter-sphere {
             width: 100%;
             height: 100%;
             border-radius: 50%;
-            background: repeating-linear-gradient(
-                -18deg,
-                #d97706 0px,
-                #d97706 24px,
-                #92400e 24px,
-                #92400e 42px,
-                #f59e0b 42px,
-                #f59e0b 58px,
-                #fef3c7 58px,
-                #fef3c7 70px,
-                #b45309 70px,
-                #b45309 92px
-            );
-            background-size: 200% 200%;
+            /* NASAの公開している高解像度木星テクスチャ画像を適用 */
+            background-image: url('https://upload.wikimedia.org/wikipedia/commons/2/2b/Jupiter_and_its_shrunken_Great_Red_Spot.jpg');
+            background-size: 200% 100%;
+            /* 質感がなめらかに動くアニメーション */
+            animation: rotateJupiter 60s linear infinite;
+            /* 3Dの球体のような陰影（右上に光源、左下に影） */
             box-shadow: 
-                inset -60px -60px 100px rgba(0, 0, 0, 0.95),
-                inset 15px 15px 40px rgba(254, 243, 199, 0.3),
-                0 0 120px rgba(217, 119, 6, 0.2);
-            animation: bandShift 40s linear infinite;
+                inset -80px -80px 120px rgba(0, 0, 0, 0.95),
+                inset 20px 20px 50px rgba(255, 255, 255, 0.2),
+                0 0 140px rgba(217, 119, 6, 0.25);
             position: relative;
         }
 
-        /* 大赤斑のアクセント */
-        .jupiter-sphere::after {
-            content: "";
-            position: absolute;
-            top: 58%;
-            left: 38%;
-            width: 56px;
-            height: 34px;
-            border-radius: 50%;
-            background: radial-gradient(circle, #dc2626 20%, #991b1b 80%);
-            transform: rotate(-18deg);
-            box-shadow: 0 0 15px rgba(220, 38, 38, 0.6);
-            opacity: 0.85;
-        }
-
-        @keyframes bandShift {
+        @keyframes rotateJupiter {
             0% { background-position: 0% 0%; }
-            100% { background-position: 100% 100%; }
+            100% { background-position: 200% 0%; }
         }
 
         /* 上部ステータスバー */
@@ -115,7 +91,7 @@
             align-items: center;
             padding: 14px 24px;
             border-bottom: 1px solid var(--border);
-            background: rgba(3, 4, 8, 0.8);
+            background: rgba(3, 4, 8, 0.85);
             backdrop-filter: blur(10px);
             font-family: 'JetBrains Mono', monospace;
             font-size: 0.75rem;
@@ -153,7 +129,6 @@
             padding: 60px 24px 100px;
         }
 
-        /* ヒーローセクション */
         .hero {
             margin-bottom: 72px;
         }
@@ -308,7 +283,7 @@
             font-size: 0.98rem;
         }
 
-        /* インタラクティブ深度メーター＆カード */
+        /* 深度メーター＆カード */
         .depth-container {
             display: grid;
             grid-template-columns: 60px 1fr;
@@ -316,7 +291,6 @@
             position: relative;
         }
 
-        /* 左側の深度ゲージ */
         .depth-gauge {
             position: relative;
             display: flex;
@@ -378,7 +352,6 @@
             box-shadow: -8px 10px 30px rgba(0, 0, 0, 0.5);
         }
 
-        /* 各層のカラーテーマ */
         .l-1 { --accent-color: #38bdf8; }
         .l-2 { --accent-color: #3b82f6; }
         .l-3 { --accent-color: #a855f7; }
@@ -433,7 +406,6 @@
             font-size: 0.96rem;
         }
 
-        /* スクロールアニメーション用クラス */
         .reveal {
             opacity: 0;
             transform: translateY(24px);
@@ -456,14 +428,13 @@
             color: var(--text-secondary);
         }
 
-        /* スマホ対応 */
         @media (max-width: 700px) {
             .planet-container {
-                width: 280px;
-                height: 280px;
-                top: -60px;
-                right: -80px;
-                opacity: 0.45;
+                width: 300px;
+                height: 300px;
+                top: -80px;
+                right: -100px;
+                opacity: 0.5;
             }
             .telemetry-grid {
                 grid-template-columns: 1fr;
@@ -489,12 +460,11 @@
 
 <div class="space-bg"></div>
 
-<!-- アニメーションする木星アート -->
+<!-- NASAの木星写真を使ったリアルな球体 -->
 <div class="planet-container" aria-hidden="true">
     <div class="jupiter-sphere"></div>
 </div>
 
-<!-- 宇宙探査HUDバー -->
 <nav class="hud-bar">
     <div class="hud-status">
         <span class="pulse-dot"></span>
@@ -504,7 +474,6 @@
 </nav>
 
 <main class="wrapper">
-    <!-- ヒーローセクション -->
     <section class="hero reveal active">
         <div class="eyebrow">SOLAR SYSTEM ARCHIVE</div>
         <h1>木星</h1>
@@ -517,7 +486,6 @@
             </p>
         </div>
 
-        <!-- テレメトリデータ -->
         <div class="telemetry-grid">
             <div class="telemetry-card">
                 <span class="t-code">DATA // 01</span>
@@ -540,7 +508,6 @@
         </div>
     </section>
 
-    <!-- 内部構造セクション -->
     <section class="structure-section">
         <div class="sec-header reveal">
             <span class="sec-tag">// INTERNAL STRUCTURE</span>
@@ -549,7 +516,6 @@
         </div>
 
         <div class="depth-container">
-            <!-- 深度ゲージ -->
             <div class="depth-gauge" aria-hidden="true">
                 <div class="gauge-track">
                     <div class="gauge-fill"></div>
@@ -561,7 +527,6 @@
                 </div>
             </div>
 
-            <!-- 4層のカード -->
             <div class="layers-stack">
                 <article class="layer-card l-1 reveal">
                     <div class="layer-top">
@@ -609,7 +574,6 @@
 </main>
 
 <script>
-    // スクロールに合わせてカードを滑らかに表示するアニメーション
     const observer = new IntersectionObserver((entries) => {
         entries.forEach(entry => {
             if (entry.isIntersecting) {
