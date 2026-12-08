@@ -455,7 +455,6 @@
             color: var(--cyan);
         }
 
-        /* 線（SVG / ライン）によるスケール可視化エリア */
         .td-line-stage {
             background: rgba(2, 3, 6, 0.65);
             border: 1px solid rgba(255, 255, 255, 0.07);
@@ -1377,7 +1376,7 @@
                         <span class="moon-inspect-hint">3D / 詳細を見る</span>
                     </h3>
                     <span class="moon-tag">氷の下に広がる広大な海</span>
-                    <p>表面は厚さ数km〜数十kmの滑らかな氷の殻で覆われていますが、その下には地球の海よりも多くの水をたたえた液体の海があり、地球外生命体が存在する有力候補とされています。</p>
+                    <p>表面は厚さ数km〜数十kmの滑らかな氷の殻で覆われており、その下には地球の海よりも多くの水をたたえた液体の海があり、地球外生命体が存在する有力候補とされています。</p>
                 </div>
             </article>
 
@@ -1588,7 +1587,7 @@
     })();
 
     // ==========================================
-    // 1. 本格3D地球儀木星 ＋ 見切れ修正済みリアル地球 ＋ カメラHUD制御
+    // 1. 本格3D木星 ＋ リアル地球（textures/*.jpeg 読み込み＋フォールバック付き）
     // ==========================================
     (function init3DJupiter() {
         const container = document.getElementById('jupiter-3d');
@@ -1606,192 +1605,77 @@
         const geometry = new THREE.SphereGeometry(0.95, 96, 96);
         geometry.scale(1, 0.935, 1);
 
+        // 読み込み失敗時用フォールバック木星テクスチャ
         function createRefinedJupiterTexture() {
-            const w = 2048;
-            const h = 1024;
+            const w = 1024;
+            const h = 512;
             const c = document.createElement('canvas');
             c.width = w;
             c.height = h;
             const ctx = c.getContext('2d');
-            const twoPi = Math.PI * 2;
-
             const bands = [
                 { stop: 0.00, color: '#3a322a' },
-                { stop: 0.08, color: '#6b5a4a' },
                 { stop: 0.15, color: '#9e866b' },
-                { stop: 0.22, color: '#754727' },
                 { stop: 0.28, color: '#d8c3a5' },
-                { stop: 0.34, color: '#8f3f1b' },
                 { stop: 0.41, color: '#efe1cc' },
-                { stop: 0.48, color: '#d4bc9b' },
-                { stop: 0.54, color: '#e8d7be' },
                 { stop: 0.60, color: '#8a3215' },
-                { stop: 0.68, color: '#decbb0' },
                 { stop: 0.75, color: '#874f2d' },
-                { stop: 0.84, color: '#b59f84' },
-                { stop: 0.92, color: '#665343' },
                 { stop: 1.00, color: '#382d24' }
             ];
-
             const baseGrad = ctx.createLinearGradient(0, 0, 0, h);
             bands.forEach(b => baseGrad.addColorStop(b.stop, b.color));
             ctx.fillStyle = baseGrad;
             ctx.fillRect(0, 0, w, h);
-
-            const grsX = 1320;
-            const grsY = 640;
-            const grsRx = 94;
-            const grsRy = 48;
-
-            for (let i = 0; i < 650; i++) {
-                const baseY = (i / 650) * h;
-                const amp1 = Math.sin(i * 0.45) * 3.2;
-                const amp2 = Math.cos(i * 0.85) * 1.8;
-                const freq1 = (i % 5) + 3;
-                const freq2 = (i % 9) + 5;
-                const phase = i * 0.3;
-
-                ctx.beginPath();
-                for (let x = 0; x <= w; x += 4) {
-                    const u = (x / w) * twoPi;
-                    let y = baseY + Math.sin(u * freq1 + phase) * amp1 + Math.cos(u * freq2 - phase) * amp2;
-
-                    const dx = (x - grsX) / (grsRx * 1.35);
-                    const dy = (y - grsY) / (grsRy * 1.45);
-                    const distSq = dx * dx + dy * dy;
-                    if (distSq < 1.6) {
-                        const push = Math.exp(-distSq * 1.5) * 16;
-                        y += (y < grsY ? -push : push);
-                    }
-
-                    if (x === 0) ctx.moveTo(x, y);
-                    else ctx.lineTo(x, y);
-                }
-
-                const alpha = 0.025 + (i % 4) * 0.01;
-                ctx.strokeStyle = i % 3 === 0
-                    ? `rgba(255, 246, 230, ${alpha})`
-                    : i % 3 === 1
-                    ? `rgba(85, 32, 10, ${alpha * 1.25})`
-                    : `rgba(185, 110, 60, ${alpha})`;
-                ctx.lineWidth = (i % 2) + 1.1;
-                ctx.stroke();
-            }
-
-            const spotGrad = ctx.createRadialGradient(grsX, grsY, 4, grsX, grsY, grsRx);
-            spotGrad.addColorStop(0.0, 'rgba(166, 52, 24, 0.55)');
-            spotGrad.addColorStop(0.55, 'rgba(188, 72, 34, 0.42)');
-            spotGrad.addColorStop(0.85, 'rgba(175, 85, 45, 0.16)');
-            spotGrad.addColorStop(1.0, 'rgba(175, 85, 45, 0.0)');
-            ctx.fillStyle = spotGrad;
-            ctx.beginPath();
-            ctx.ellipse(grsX, grsY, grsRx, grsRy, 0, 0, twoPi);
-            ctx.fill();
-
-            for (let s = 0; s < 5; s++) {
-                ctx.beginPath();
-                const startAngle = s * 1.25;
-                const steps = 70;
-                for (let k = 0; k <= steps; k++) {
-                    const t = k / steps;
-                    const angle = startAngle + t * Math.PI * 2.4;
-                    const radX = (14 + t * (grsRx - 22));
-                    const radY = (7 + t * (grsRy - 12));
-                    const px = grsX + Math.cos(angle) * radX;
-                    const py = grsY + Math.sin(angle) * radY;
-                    if (k === 0) ctx.moveTo(px, py);
-                    else ctx.lineTo(px, py);
-                }
-                ctx.strokeStyle = s % 2 === 0
-                    ? 'rgba(248, 224, 196, 0.24)'
-                    : 'rgba(110, 28, 10, 0.26)';
-                ctx.lineWidth = 1.1;
-                ctx.stroke();
-            }
-
             const tex = new THREE.CanvasTexture(c);
             tex.wrapS = THREE.RepeatWrapping;
             tex.wrapT = THREE.ClampToEdgeWrapping;
             return tex;
         }
 
-        const jupiterTex = createRefinedJupiterTexture();
+        const textureLoader = new THREE.TextureLoader();
+        const fallbackJupiterTex = createRefinedJupiterTexture();
+
         const material = new THREE.MeshStandardMaterial({
-            map: jupiterTex,
-            bumpMap: jupiterTex,
+            map: fallbackJupiterTex,
+            bumpMap: fallbackJupiterTex,
             bumpScale: 0.008,
-            roughness: 0.8,
+            roughness: 0.82,
             metalness: 0.04
         });
 
+        // textures/jupiter.jpeg を読み込み
+        textureLoader.load(
+            './textures/jupiter.jpeg',
+            (loadedTex) => {
+                loadedTex.wrapS = THREE.RepeatWrapping;
+                loadedTex.wrapT = THREE.ClampToEdgeWrapping;
+                material.map = loadedTex;
+                material.bumpMap = loadedTex;
+                material.needsUpdate = true;
+            }
+        );
+
         const jupiterMesh = new THREE.Mesh(geometry, material);
         jupiterMesh.rotation.z = 0.055;
-        const defaultRotY = -2.35;
+        // jupiter.jpeg の大赤斑が正面付近に見える初期角度
+        const defaultRotY = -0.35;
         jupiterMesh.rotation.y = defaultRotY;
         scene.add(jupiterMesh);
 
+        // 読み込み失敗時用フォールバック地球テクスチャ
         function createRealisticEarthTexture() {
-            const w = 512;
-            const h = 256;
+            const w = 256;
+            const h = 128;
             const c = document.createElement('canvas');
             c.width = w;
             c.height = h;
             const ctx = c.getContext('2d');
-
-            const ocean = ctx.createLinearGradient(0, 0, 0, h);
-            ocean.addColorStop(0.0, '#1e3a8a');
-            ocean.addColorStop(0.35, '#0284c7');
-            ocean.addColorStop(0.5, '#0369a1');
-            ocean.addColorStop(0.65, '#0284c7');
-            ocean.addColorStop(1.0, '#1e3a8a');
-            ctx.fillStyle = ocean;
+            ctx.fillStyle = '#0284c7';
             ctx.fillRect(0, 0, w, h);
-
-            const drawContinent = (cx, cy, rx, ry, rot, fillColor) => {
-                ctx.save();
-                ctx.translate(cx, cy);
-                ctx.rotate(rot);
-                ctx.fillStyle = fillColor;
-                ctx.beginPath();
-                for (let a = 0; a <= Math.PI * 2; a += 0.25) {
-                    const rMod = 0.75 + 0.35 * Math.sin(a * 3.7 + cx) * Math.cos(a * 2.3);
-                    const px = Math.cos(a) * rx * rMod;
-                    const py = Math.sin(a) * ry * rMod;
-                    if (a === 0) ctx.moveTo(px, py);
-                    else ctx.lineTo(px, py);
-                }
-                ctx.closePath();
-                ctx.fill();
-                ctx.restore();
-            };
-
-            drawContinent(340, 82, 72, 34, -0.1, '#2f6f4e');
-            drawContinent(325, 105, 36, 18, 0.1, '#c2a36b');
-            drawContinent(285, 148, 34, 46, 0.15, '#2d6a4f');
-            drawContinent(115, 85, 46, 32, -0.25, '#387654');
-            drawContinent(145, 158, 24, 42, 0.2, '#2b6cb0');
-            drawContinent(145, 158, 22, 40, 0.2, '#236443');
-            drawContinent(410, 172, 26, 16, 0.1, '#b5895a');
-
-            ctx.fillStyle = 'rgba(241, 245, 249, 0.85)';
+            ctx.fillStyle = '#2f6f4e';
             ctx.beginPath();
-            ctx.ellipse(w / 2, 6, w * 0.5, 12, 0, 0, Math.PI * 2);
+            ctx.arc(140, 64, 24, 0, Math.PI * 2);
             ctx.fill();
-            ctx.beginPath();
-            ctx.ellipse(w / 2, h - 4, w * 0.5, 14, 0, 0, Math.PI * 2);
-            ctx.fill();
-
-            ctx.strokeStyle = 'rgba(255, 255, 255, 0.42)';
-            for (let i = 0; i < 28; i++) {
-                const cy = 22 + (i / 28) * (h - 44);
-                const startX = (i * 73) % w;
-                ctx.lineWidth = 2 + (i % 3);
-                ctx.beginPath();
-                ctx.moveTo(startX, cy);
-                ctx.bezierCurveTo(startX + 35, cy - 8, startX + 70, cy + 8, startX + 105, cy);
-                ctx.stroke();
-            }
-
             return new THREE.CanvasTexture(c);
         }
 
@@ -1801,6 +1685,18 @@
             roughness: 0.65,
             metalness: 0.05
         });
+
+        // textures/earth.jpeg を読み込み
+        textureLoader.load(
+            './textures/earth.jpeg',
+            (loadedEarthTex) => {
+                loadedEarthTex.wrapS = THREE.RepeatWrapping;
+                loadedEarthTex.wrapT = THREE.ClampToEdgeWrapping;
+                earthMat.map = loadedEarthTex;
+                earthMat.needsUpdate = true;
+            }
+        );
+
         const earthMesh = new THREE.Mesh(earthGeo, earthMat);
         earthMesh.rotation.z = 0.41;
         earthMesh.position.set(1.06, -0.34, 0.35);
@@ -1811,7 +1707,7 @@
         sunLight.position.set(4.5, 1.8, 4.2);
         scene.add(sunLight);
 
-        const ambientLight = new THREE.AmbientLight(0x334155, 0.6);
+        const ambientLight = new THREE.AmbientLight(0x334155, 0.65);
         scene.add(ambientLight);
 
         let isDragging = false;
@@ -1876,12 +1772,13 @@
             const currentRot = jupiterMesh.rotation.y;
             const twoPi = Math.PI * 2;
             const normalized = ((currentRot % twoPi) + twoPi) % twoPi;
-            const desired = ((-2.32 % twoPi) + twoPi) % twoPi;
+            // jupiter.jpeg の大赤斑（画像左側付近）が正面に来る角度
+            const desired = ((-0.32 % twoPi) + twoPi) % twoPi;
             let diff = desired - normalized;
             if (diff > Math.PI) diff -= twoPi;
             if (diff < -Math.PI) diff += twoPi;
             targetRotY = currentRot + diff;
-            targetRotX = -0.18;
+            targetRotX = -0.22;
             targetCamX = 0;
             targetCamZ = 2.75;
             setSpinUI(true);
@@ -1952,7 +1849,7 @@
     })();
 
     // ==========================================
-    // 2. ガリレオ衛星の3D回転インスペクター
+    // 2. ガリレオ衛星の3D回転インスペクター（textures/*.jpeg 読み込み対応）
     // ==========================================
     (function initMoonInspector() {
         const moonInfoMap = {
@@ -1963,6 +1860,7 @@
                 orbit: '約 1.77 日',
                 temp: '約 -143 ℃',
                 desc: '木星に最も近い巨大衛星で、木星や他の衛星との重力相互作用によって内部が激しく揉まれ、太陽系で最も火山活動が活発な天体となっています。硫黄や二酸化硫黄の噴出物によって黄色やオレンジ、白の模様が描かれ、クレーターは次々と溶岩で塗りつぶされます。',
+                file: './textures/io.jpeg',
                 type: 'io'
             },
             europa: {
@@ -1972,6 +1870,7 @@
                 orbit: '約 3.55 日',
                 temp: '約 -160 ℃',
                 desc: '表面は水氷の殻で覆われており、太陽系天体の中でもトップクラスに滑らかな地形を持ちます。赤褐色に見える筋状の模様（リネア）の地下には広大な液体の海が広がっているとされ、熱水噴出孔と生命の可能性が注目されています。',
+                file: './textures/europa.jpeg',
                 type: 'europa'
             },
             ganymede: {
@@ -1981,6 +1880,7 @@
                 orbit: '約 7.15 日',
                 temp: '約 -163 ℃',
                 desc: '惑星である水星よりも大きな、太陽系最大の衛星です。岩石と氷から成り、明るい氷の地形と暗い古い地形が入り組んでいます。衛星でありながら独自の磁気圏を持つ特別な天体です。',
+                file: './textures/ganymede.jpeg',
                 type: 'ganymede'
             },
             callisto: {
@@ -1990,6 +1890,7 @@
                 orbit: '約 16.69 日',
                 temp: '約 -139 ℃',
                 desc: 'ガリレオ衛星の中で最も外側を公転する天体です。地質活動がほとんど起きていないため、太陽系誕生初期からの無数のクレーターがそのまま刻まれた「古代のタイムカプセル」のような姿をしています。',
+                file: './textures/callisto.jpeg',
                 type: 'callisto'
             }
         };
@@ -1998,139 +1899,21 @@
         const stage = document.getElementById('moon-3d-canvas');
         const closeBtn = document.getElementById('closeInspector');
         const cards = document.querySelectorAll('.moon-card');
+        const moonLoader = new THREE.TextureLoader();
 
         let scene, camera, renderer, moonMesh, moonMat;
         let isDraggingMoon = false;
         let prevX = 0, prevY = 0, velX = 0.005, velY = 0;
 
-        function buildAdvancedMoonTexture(type) {
-            const w = 1024;
-            const h = 512;
+        function buildFallbackMoonTexture(type) {
+            const w = 512;
+            const h = 256;
             const c = document.createElement('canvas');
             c.width = w;
             c.height = h;
             const ctx = c.getContext('2d');
-
-            if (type === 'io') {
-                const grad = ctx.createLinearGradient(0, 0, 0, h);
-                grad.addColorStop(0, '#78350f');
-                grad.addColorStop(0.3, '#ca8a04');
-                grad.addColorStop(0.5, '#fef08a');
-                grad.addColorStop(0.7, '#d97706');
-                grad.addColorStop(1, '#451a03');
-                ctx.fillStyle = grad;
-                ctx.fillRect(0, 0, w, h);
-
-                for (let i = 0; i < 180; i++) {
-                    const x = (i * 73) % w;
-                    const y = (i * 37) % h;
-                    const r = 8 + (i % 25);
-                    const rg = ctx.createRadialGradient(x, y, 1, x, y, r);
-                    rg.addColorStop(0, i % 2 === 0 ? '#fef08a' : '#b45309');
-                    rg.addColorStop(1, 'rgba(0,0,0,0)');
-                    ctx.fillStyle = rg;
-                    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
-                }
-            } else if (type === 'europa') {
-                const grad = ctx.createLinearGradient(0, 0, 0, h);
-                grad.addColorStop(0, '#cbd5e1');
-                grad.addColorStop(0.5, '#f8fafc');
-                grad.addColorStop(1, '#94a3b8');
-                ctx.fillStyle = grad;
-                ctx.fillRect(0, 0, w, h);
-
-                ctx.strokeStyle = 'rgba(153, 27, 27, 0.65)';
-                for (let i = 0; i < 40; i++) {
-                    ctx.lineWidth = 1.2 + (i % 3);
-                    ctx.beginPath();
-                    const y = (i * 13) % h;
-                    ctx.moveTo(0, y);
-                    ctx.bezierCurveTo(w * 0.3, y + 50, w * 0.7, y - 50, w, y + 20);
-                    ctx.stroke();
-                }
-            } else if (type === 'ganymede') {
-                const grad = ctx.createLinearGradient(0, 0, 0, h);
-                grad.addColorStop(0, '#334155');
-                grad.addColorStop(0.5, '#94a3b8');
-                grad.addColorStop(1, '#1e293b');
-                ctx.fillStyle = grad;
-                ctx.fillRect(0, 0, w, h);
-
-                ctx.fillStyle = 'rgba(203, 213, 225, 0.35)';
-                for (let i = 0; i < 60; i++) {
-                    const x = (i * 91) % w;
-                    const y = (i * 47) % h;
-                    ctx.fillRect(x, y, 45, 12);
-                }
-            } else {
-                const baseGrad = ctx.createLinearGradient(0, 0, 0, h);
-                baseGrad.addColorStop(0.0, '#1e293b');
-                baseGrad.addColorStop(0.25, '#334155');
-                baseGrad.addColorStop(0.5, '#475569');
-                baseGrad.addColorStop(0.75, '#334155');
-                baseGrad.addColorStop(1.0, '#1e293b');
-                ctx.fillStyle = baseGrad;
-                ctx.fillRect(0, 0, w, h);
-
-                for (let i = 0; i < 240; i++) {
-                    const x = (i * 67 + 19) % w;
-                    const y = (i * 43 + 11) % h;
-                    const r = 4 + (i % 18);
-                    const g = ctx.createRadialGradient(x, y, 1, x, y, r);
-                    if (i % 3 === 0) {
-                        g.addColorStop(0, 'rgba(203, 213, 225, 0.22)');
-                    } else if (i % 3 === 1) {
-                        g.addColorStop(0, 'rgba(15, 23, 42, 0.35)');
-                    } else {
-                        g.addColorStop(0, 'rgba(100, 116, 139, 0.25)');
-                    }
-                    g.addColorStop(1, 'rgba(0, 0, 0, 0)');
-                    ctx.fillStyle = g;
-                    ctx.beginPath();
-                    ctx.arc(x, y, r, 0, Math.PI * 2);
-                    ctx.fill();
-                }
-
-                const brightCenters = [[240, 145], [680, 210], [490, 330]];
-                brightCenters.forEach(([bx, by], idx) => {
-                    for (let ray = 0; ray < 10; ray++) {
-                        const angle = (ray / 10) * Math.PI * 2 + idx * 0.5;
-                        const len = 28 + ((ray + idx) % 4) * 14;
-                        ctx.strokeStyle = 'rgba(226, 232, 240, 0.22)';
-                        ctx.lineWidth = 1.4;
-                        ctx.beginPath();
-                        ctx.moveTo(bx + Math.cos(angle) * 6, by + Math.sin(angle) * 6);
-                        ctx.lineTo(bx + Math.cos(angle) * len, by + Math.sin(angle) * len);
-                        ctx.stroke();
-                    }
-                });
-
-                for (let i = 0; i < 130; i++) {
-                    const cx = (i * 89 + 31) % w;
-                    const cy = (i * 53 + 23) % h;
-                    const cr = 2.5 + (i % 11);
-
-                    const innerGrad = ctx.createRadialGradient(
-                        cx - cr * 0.25, cy - cr * 0.25, cr * 0.1,
-                        cx, cy, cr
-                    );
-                    innerGrad.addColorStop(0, 'rgba(15, 23, 42, 0.55)');
-                    innerGrad.addColorStop(0.75, 'rgba(30, 41, 59, 0.25)');
-                    innerGrad.addColorStop(1, 'rgba(226, 232, 240, 0.28)');
-
-                    ctx.fillStyle = innerGrad;
-                    ctx.beginPath();
-                    ctx.arc(cx, cy, cr, 0, Math.PI * 2);
-                    ctx.fill();
-
-                    ctx.strokeStyle = 'rgba(203, 213, 225, 0.24)';
-                    ctx.lineWidth = 0.9;
-                    ctx.beginPath();
-                    ctx.arc(cx, cy, cr, 0, Math.PI * 2);
-                    ctx.stroke();
-                }
-            }
-
+            ctx.fillStyle = type === 'io' ? '#ca8a04' : type === 'europa' ? '#e2e8f0' : type === 'ganymede' ? '#64748b' : '#334155';
+            ctx.fillRect(0, 0, w, h);
             return new THREE.CanvasTexture(c);
         }
 
@@ -2149,7 +1932,7 @@
             moonMat = new THREE.MeshStandardMaterial({
                 roughness: 0.85,
                 metalness: 0.04,
-                bumpScale: 0.018
+                bumpScale: 0.015
             });
             moonMesh = new THREE.Mesh(geo, moonMat);
             scene.add(moonMesh);
@@ -2157,7 +1940,7 @@
             const light = new THREE.DirectionalLight(0xfffaf0, 1.45);
             light.position.set(3, 2, 3.5);
             scene.add(light);
-            scene.add(new THREE.AmbientLight(0x334155, 0.6));
+            scene.add(new THREE.AmbientLight(0x334155, 0.65));
 
             stage.addEventListener('pointerdown', (e) => {
                 isDraggingMoon = true;
@@ -2204,10 +1987,18 @@
             inspector.classList.add('open');
             ensureMoon3D();
             if (moonMat) {
-                const tex = buildAdvancedMoonTexture(info.type);
-                moonMat.map = tex;
-                moonMat.bumpMap = tex;
+                const fallbackTex = buildFallbackMoonTexture(info.type);
+                moonMat.map = fallbackTex;
+                moonMat.bumpMap = fallbackTex;
                 moonMat.needsUpdate = true;
+
+                moonLoader.load(info.file, (loadedTex) => {
+                    loadedTex.wrapS = THREE.RepeatWrapping;
+                    loadedTex.wrapT = THREE.ClampToEdgeWrapping;
+                    moonMat.map = loadedTex;
+                    moonMat.bumpMap = loadedTex;
+                    moonMat.needsUpdate = true;
+                });
             }
             inspector.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }
