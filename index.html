@@ -63,7 +63,6 @@
             pointer-events: none;
         }
 
-        /* 上部HUDナビゲーション */
         .hud-bar {
             display: flex;
             justify-content: space-between;
@@ -128,10 +127,9 @@
             margin-bottom: 96px;
         }
 
-        /* ヒーローセクション */
         .hero-top {
             display: grid;
-            grid-template-columns: 1.1fr 0.9fr;
+            grid-template-columns: 1.05fr 0.95fr;
             gap: 28px;
             align-items: center;
             margin-bottom: 44px;
@@ -192,11 +190,10 @@
             font-size: 0.98rem;
         }
 
-        /* 3D地球儀木星＆操作HUDパネル */
         .globe-wrapper {
             position: relative;
             width: 100%;
-            max-width: 400px;
+            max-width: 420px;
             margin: 0 auto;
             display: flex;
             flex-direction: column;
@@ -207,6 +204,8 @@
             position: relative;
             width: 100%;
             aspect-ratio: 1 / 1;
+            border-radius: 16px;
+            overflow: hidden;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -217,7 +216,7 @@
             height: 100%;
             cursor: grab;
             touch-action: none;
-            filter: drop-shadow(0 0 42px rgba(217, 119, 6, 0.25));
+            filter: drop-shadow(0 0 36px rgba(217, 119, 6, 0.22));
         }
 
         #jupiter-3d:active {
@@ -226,14 +225,15 @@
 
         .scale-badge {
             position: absolute;
-            top: 8px;
-            right: 8px;
-            background: rgba(12, 17, 30, 0.88);
-            border: 1px solid rgba(56, 189, 248, 0.45);
+            top: 10px;
+            left: 10px;
+            right: 10px;
+            background: rgba(10, 15, 28, 0.88);
+            border: 1px solid rgba(56, 189, 248, 0.4);
             color: #7dd3fc;
             font-family: 'JetBrains Mono', 'Noto Sans JP', monospace;
             font-size: 0.68rem;
-            padding: 5px 12px;
+            padding: 6px 12px;
             border-radius: 6px;
             opacity: 0;
             transform: translateY(-6px);
@@ -241,7 +241,8 @@
             pointer-events: none;
             display: inline-flex;
             align-items: center;
-            gap: 6px;
+            gap: 8px;
+            backdrop-filter: blur(8px);
         }
 
         .scale-badge.visible {
@@ -250,20 +251,20 @@
         }
 
         .scale-dot {
-            width: 7px;
-            height: 7px;
+            width: 8px;
+            height: 8px;
             border-radius: 50%;
             background: #38bdf8;
-            display: inline-block;
+            box-shadow: 0 0 8px #38bdf8;
+            flex-shrink: 0;
         }
 
-        /* 線アイコン付きHUDボタン群 */
         .globe-controls {
             display: flex;
             flex-wrap: wrap;
             justify-content: center;
             gap: 8px;
-            margin-top: 6px;
+            margin-top: 8px;
             width: 100%;
         }
 
@@ -306,7 +307,6 @@
             box-shadow: 0 0 12px rgba(245, 158, 11, 0.25);
         }
 
-        /* 4列テレメトリグリッド */
         .telemetry-grid {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
@@ -371,7 +371,6 @@
             display: block;
         }
 
-        /* セクション共通見出し */
         .sec-header {
             margin-bottom: 32px;
         }
@@ -397,7 +396,6 @@
             font-size: 0.98rem;
         }
 
-        /* 大赤斑・巨大嵐ハイライトバナー */
         .grs-banner {
             background: linear-gradient(135deg, rgba(127, 29, 29, 0.22) 0%, rgba(12, 17, 30, 0.85) 100%);
             border: 1px solid rgba(239, 68, 68, 0.28);
@@ -459,7 +457,6 @@
             color: #fca5a5;
         }
 
-        /* インタラクティブ内部構造シミュレーター */
         .simulator-layout {
             display: grid;
             grid-template-columns: 320px 1fr;
@@ -663,17 +660,22 @@
             display: flex;
             gap: 20px;
             align-items: flex-start;
-            transition: transform 0.25s ease, border-color 0.25s ease;
+            transition: transform 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+            cursor: pointer;
+            position: relative;
         }
 
-        .moon-card:hover {
+        .moon-card:hover,
+        .moon-card.is-active {
             transform: translateY(-4px);
-            border-color: rgba(255, 255, 255, 0.22);
+            border-color: var(--amber);
+            background: var(--surface-active);
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
         }
 
         .moon-orb {
-            width: 56px;
-            height: 56px;
+            width: 58px;
+            height: 58px;
             border-radius: 50%;
             flex-shrink: 0;
             box-shadow: inset -12px -12px 20px rgba(0, 0, 0, 0.8), 0 0 20px rgba(255, 255, 255, 0.1);
@@ -701,9 +703,20 @@
             background: radial-gradient(circle at 30% 30%, #94a3b8, #475569 60%, #1e293b 95%);
         }
 
+        .moon-info {
+            flex: 1;
+        }
+
         .moon-info h3 {
             font-size: 1.2rem;
             margin-bottom: 2px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .moon-title-left {
             display: flex;
             align-items: center;
             gap: 10px;
@@ -715,6 +728,13 @@
             color: var(--text-secondary);
             letter-spacing: 0.15em;
             font-weight: 500;
+        }
+
+        .moon-inspect-hint {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.68rem;
+            color: var(--amber-light);
+            opacity: 0.85;
         }
 
         .moon-tag {
@@ -729,6 +749,129 @@
             color: #cbd5e1;
             font-size: 0.92rem;
             line-height: 1.7;
+        }
+
+        /* 選択した衛星の詳細＆3D回転インスペクターパネル */
+        .moon-inspector {
+            margin-top: 24px;
+            background: rgba(10, 15, 28, 0.9);
+            border: 1px solid rgba(245, 158, 11, 0.4);
+            border-radius: 18px;
+            padding: 28px;
+            backdrop-filter: blur(16px);
+            display: none;
+            grid-template-columns: 260px 1fr;
+            gap: 28px;
+            align-items: center;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.65);
+        }
+
+        .moon-inspector.open {
+            display: grid;
+            animation: fadeInPanel 0.3s ease;
+        }
+
+        @keyframes fadeInPanel {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .moon-3d-stage {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        #moon-3d-canvas {
+            width: 220px;
+            height: 220px;
+            cursor: grab;
+            touch-action: none;
+        }
+
+        #moon-3d-canvas:active {
+            cursor: grabbing;
+        }
+
+        .moon-3d-caption {
+            font-family: 'JetBrains Mono', 'Noto Sans JP', monospace;
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+        }
+
+        .moon-detail-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 14px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 12px;
+        }
+
+        .moon-detail-title {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        .moon-detail-sub {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.78rem;
+            color: var(--amber-light);
+            letter-spacing: 0.16em;
+        }
+
+        .close-inspector-btn {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            color: #e2e8f0;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .close-inspector-btn:hover {
+            border-color: var(--amber);
+            color: var(--amber-light);
+        }
+
+        .moon-specs-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .moon-spec-box {
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            border-radius: 10px;
+            padding: 12px 14px;
+        }
+
+        .spec-label {
+            font-size: 0.72rem;
+            color: var(--text-secondary);
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        .spec-val {
+            font-family: 'Orbitron', 'Noto Sans JP', sans-serif;
+            font-size: 0.98rem;
+            font-weight: 700;
+            color: var(--cyan);
+        }
+
+        .moon-detail-desc {
+            color: #e2e8f0;
+            font-size: 0.95rem;
+            line-height: 1.8;
         }
 
         /* 探査機ジュノー ミッション年表 */
@@ -817,7 +960,7 @@
                 grid-template-columns: 1fr;
             }
             .globe-wrapper {
-                max-width: 340px;
+                max-width: 360px;
             }
             .grs-banner {
                 grid-template-columns: 1fr;
@@ -829,6 +972,17 @@
                 position: static;
             }
             .moons-grid {
+                grid-template-columns: 1fr;
+            }
+            .moon-inspector.open {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+            .moon-detail-header {
+                flex-direction: column;
+                align-items: center;
+            }
+            .moon-specs-grid {
                 grid-template-columns: 1fr;
             }
         }
@@ -892,13 +1046,13 @@
                 </div>
             </div>
 
-            <!-- 3D木星＆地球サイズ比較＆線アイコン付きカメラ操作HUD -->
+            <!-- 3D木星＆見切れ修正済みのリアル地球サイズ比較 -->
             <div class="globe-wrapper">
                 <div class="canvas-box">
                     <div id="jupiter-3d"></div>
                     <div class="scale-badge" id="scaleBadge">
                         <span class="scale-dot"></span>
-                        <span>手前の青い球体 = 地球の実物大比率（直径 約1/11）</span>
+                        <span>手前の青い惑星が「地球」の実物大比率（直径 約1/11）</span>
                     </div>
                 </div>
                 <div class="globe-controls">
@@ -1055,50 +1209,96 @@
         </div>
     </section>
 
-    <!-- 4. ガリレオ衛星セクション -->
+    <!-- 4. ガリレオ衛星セクション（クリックで3D回転＆詳細データ表示） -->
     <section id="moons">
         <div class="sec-header reveal">
             <span class="sec-tag">// GALILEAN MOONS</span>
             <h2>木星を周回する4つの巨大衛星</h2>
-            <p class="sec-sub">1610年にガリレオ・ガリレイが自作の望遠鏡で発見した、それぞれが惑星のように個性豊かな4つの衛星です。</p>
+            <p class="sec-sub">1610年にガリレオ・ガリレイが自作の望遠鏡で発見した4つの衛星です。カードを押すと3Dモデルを回しながら詳しいデータを観察できます。</p>
         </div>
 
         <div class="moons-grid">
-            <article class="moon-card reveal">
+            <article class="moon-card reveal" data-moon="io">
                 <div class="moon-orb orb-io" aria-hidden="true"></div>
                 <div class="moon-info">
-                    <h3>イオ <span class="moon-en">IO</span></h3>
+                    <h3>
+                        <span class="moon-title-left">イオ <span class="moon-en">IO</span></span>
+                        <span class="moon-inspect-hint">3D / 詳細を見る</span>
+                    </h3>
                     <span class="moon-tag">太陽系で最も活発な火山天体</span>
                     <p>木星の強力な重力による潮汐力で内部が加熱され、400個以上の活火山が絶えず噴火しています。表面は噴出した硫黄によって黄色やオレンジ色に染まっています。</p>
                 </div>
             </article>
 
-            <article class="moon-card reveal">
+            <article class="moon-card reveal" data-moon="europa">
                 <div class="moon-orb orb-europa" aria-hidden="true"></div>
                 <div class="moon-info">
-                    <h3>エウロパ <span class="moon-en">EUROPA</span></h3>
+                    <h3>
+                        <span class="moon-title-left">エウロパ <span class="moon-en">EUROPA</span></span>
+                        <span class="moon-inspect-hint">3D / 詳細を見る</span>
+                    </h3>
                     <span class="moon-tag">氷の下に広がる広大な海</span>
                     <p>表面は厚さ数km〜数十kmの滑らかな氷の殻で覆われていますが、その下には地球の海よりも多くの水をたたえた液体の海があり、地球外生命体が存在する有力候補とされています。</p>
                 </div>
             </article>
 
-            <article class="moon-card reveal">
+            <article class="moon-card reveal" data-moon="ganymede">
                 <div class="moon-orb orb-ganymede" aria-hidden="true"></div>
                 <div class="moon-info">
-                    <h3>ガニメデ <span class="moon-en">GANYMEDE</span></h3>
+                    <h3>
+                        <span class="moon-title-left">ガニメデ <span class="moon-en">GANYMEDE</span></span>
+                        <span class="moon-inspect-hint">3D / 詳細を見る</span>
+                    </h3>
                     <span class="moon-tag">太陽系最大の衛星</span>
                     <p>直径は約5,268kmあり、惑星である水星よりも大きな太陽系最大の衛星です。衛星としては唯一、独自の固有磁場を持っていることでも知られています。</p>
                 </div>
             </article>
 
-            <article class="moon-card reveal">
+            <article class="moon-card reveal" data-moon="callisto">
                 <div class="moon-orb orb-callisto" aria-hidden="true"></div>
                 <div class="moon-info">
-                    <h3>カリスト <span class="moon-en">CALLISTO</span></h3>
+                    <h3>
+                        <span class="moon-title-left">カリスト <span class="moon-en">CALLISTO</span></span>
+                        <span class="moon-inspect-hint">3D / 詳細を見る</span>
+                    </h3>
                     <span class="moon-tag">無数のクレーターが刻まれた古代の氷世界</span>
                     <p>4つの衛星の中で最も外側を回っており、太陽系で最もクレーター密度が高い天体のひとつです。約40億年前の誕生当時の地形がそのまま残されています。</p>
                 </div>
             </article>
+        </div>
+
+        <!-- 選択した衛星の3D回転＆詳細データパネル -->
+        <div class="moon-inspector" id="moonInspector">
+            <div class="moon-3d-stage">
+                <div id="moon-3d-canvas"></div>
+                <span class="moon-3d-caption">ドラッグ / スワイプで3D回転</span>
+            </div>
+            <div>
+                <div class="moon-detail-header">
+                    <div>
+                        <span class="moon-detail-sub" id="detailSub">SATELLITE // 01</span>
+                        <h3 class="moon-detail-title" id="detailTitle">イオ (IO)</h3>
+                    </div>
+                    <button class="close-inspector-btn" id="closeInspector">閉じる [X]</button>
+                </div>
+
+                <div class="moon-specs-grid">
+                    <div class="moon-spec-box">
+                        <span class="spec-label">赤道直径</span>
+                        <span class="spec-val" id="specDiameter">約 3,643 km</span>
+                    </div>
+                    <div class="moon-spec-box">
+                        <span class="spec-label">公転周期</span>
+                        <span class="spec-val" id="specOrbit">約 1.77 日</span>
+                    </div>
+                    <div class="moon-spec-box">
+                        <span class="spec-label">表面温度</span>
+                        <span class="spec-val" id="specTemp">約 -143 ℃</span>
+                    </div>
+                </div>
+
+                <p class="moon-detail-desc" id="detailDesc"></p>
+            </div>
         </div>
     </section>
 
@@ -1139,7 +1339,7 @@
 
 <script>
     // ==========================================
-    // 1. 本格3D地球儀木星（繊細な渦の線・気流ラインで描く大赤斑）
+    // 1. 本格3D地球儀木星 ＋ 見切れ修正済みリアル地球 ＋ カメラHUD制御
     // ==========================================
     (function init3DJupiter() {
         const container = document.getElementById('jupiter-3d');
@@ -1147,14 +1347,14 @@
 
         const scene = new THREE.Scene();
         const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 1000);
-        camera.position.z = 3.25;
+        camera.position.set(0.12, 0, 3.35);
 
         const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
         renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-        renderer.setSize(container.clientWidth || 340, container.clientHeight || 340);
+        renderer.setSize(container.clientWidth || 360, container.clientHeight || 360);
         container.appendChild(renderer.domElement);
 
-        const geometry = new THREE.SphereGeometry(1, 96, 96);
+        const geometry = new THREE.SphereGeometry(0.95, 96, 96);
         geometry.scale(1, 0.935, 1);
 
         function createRefinedJupiterTexture() {
@@ -1166,7 +1366,6 @@
             const ctx = c.getContext('2d');
             const twoPi = Math.PI * 2;
 
-            // 1. 穏やかで自然な木星の縞模様（ベルト＆ゾーン）ベース
             const bands = [
                 { stop: 0.00, color: '#3a322a' },
                 { stop: 0.08, color: '#6b5a4a' },
@@ -1190,13 +1389,11 @@
             ctx.fillStyle = baseGrad;
             ctx.fillRect(0, 0, w, h);
 
-            // 大赤斑（南緯約22度付近）の座標
             const grsX = 1320;
             const grsY = 640;
             const grsRx = 94;
             const grsRy = 48;
 
-            // 2. 横方向に流れる気流ライン（大赤斑の輪郭に沿ってなめらかに迂回する線）
             for (let i = 0; i < 650; i++) {
                 const baseY = (i / 650) * h;
                 const amp1 = Math.sin(i * 0.45) * 3.2;
@@ -1210,7 +1407,6 @@
                     const u = (x / w) * twoPi;
                     let y = baseY + Math.sin(u * freq1 + phase) * amp1 + Math.cos(u * freq2 - phase) * amp2;
 
-                    // 大赤斑の周囲を気流が避けて流れるように座標をたわませる
                     const dx = (x - grsX) / (grsRx * 1.35);
                     const dy = (y - grsY) / (grsRy * 1.45);
                     const distSq = dx * dx + dy * dy;
@@ -1233,7 +1429,6 @@
                 ctx.stroke();
             }
 
-            // 3. 大赤斑：ドーナツや目玉ではなく、自然になじむ赤褐色のグラデーションと繊細な渦巻き線
             const spotGrad = ctx.createRadialGradient(grsX, grsY, 4, grsX, grsY, grsRx);
             spotGrad.addColorStop(0.0, 'rgba(166, 52, 24, 0.55)');
             spotGrad.addColorStop(0.55, 'rgba(188, 72, 34, 0.42)');
@@ -1244,7 +1439,6 @@
             ctx.ellipse(grsX, grsY, grsRx, grsRy, 0, 0, twoPi);
             ctx.fill();
 
-            // 細いらせん状の渦線（反時計回りの流れを繊細な線で表現）
             for (let s = 0; s < 5; s++) {
                 ctx.beginPath();
                 const startAngle = s * 1.25;
@@ -1287,39 +1481,95 @@
         jupiterMesh.rotation.y = defaultRotY;
         scene.add(jupiterMesh);
 
-        // サイズ比較用の「地球」メッシュ（木星の半径1に対し約1/11 = 0.091）
-        function createEarthTexture() {
+        // リアルな地球テクスチャ（深海・大陸・白雲・極冠）
+        function createRealisticEarthTexture() {
+            const w = 512;
+            const h = 256;
             const c = document.createElement('canvas');
-            c.width = 256;
-            c.height = 128;
+            c.width = w;
+            c.height = h;
             const ctx = c.getContext('2d');
-            ctx.fillStyle = '#1d4ed8';
-            ctx.fillRect(0, 0, 256, 128);
-            ctx.fillStyle = '#22c55e';
-            ctx.beginPath(); ctx.arc(70, 50, 18, 0, Math.PI * 2); ctx.fill();
-            ctx.beginPath(); ctx.arc(160, 75, 22, 0, Math.PI * 2); ctx.fill();
-            ctx.beginPath(); ctx.arc(210, 45, 14, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = 'rgba(255,255,255,0.55)';
-            ctx.fillRect(0, 25, 256, 6);
-            ctx.fillRect(0, 85, 256, 5);
+
+            // 海洋グラデーション
+            const ocean = ctx.createLinearGradient(0, 0, 0, h);
+            ocean.addColorStop(0.0, '#1e3a8a');
+            ocean.addColorStop(0.35, '#0284c7');
+            ocean.addColorStop(0.5, '#0369a1');
+            ocean.addColorStop(0.65, '#0284c7');
+            ocean.addColorStop(1.0, '#1e3a8a');
+            ctx.fillStyle = ocean;
+            ctx.fillRect(0, 0, w, h);
+
+            // 大陸（緑・砂漠・山脈のニュアンス）
+            const drawContinent = (cx, cy, rx, ry, rot, fillColor) => {
+                ctx.save();
+                ctx.translate(cx, cy);
+                ctx.rotate(rot);
+                ctx.fillStyle = fillColor;
+                ctx.beginPath();
+                for (let a = 0; a <= Math.PI * 2; a += 0.25) {
+                    const rMod = 0.75 + 0.35 * Math.sin(a * 3.7 + cx) * Math.cos(a * 2.3);
+                    const px = Math.cos(a) * rx * rMod;
+                    const py = Math.sin(a) * ry * rMod;
+                    if (a === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                ctx.closePath();
+                ctx.fill();
+                ctx.restore();
+            };
+
+            // ユーラシア・アフリカ・南北アメリカ・オーストラリア
+            drawContinent(340, 82, 72, 34, -0.1, '#2f6f4e');
+            drawContinent(325, 105, 36, 18, 0.1, '#c2a36b'); // サハラ付近
+            drawContinent(285, 148, 34, 46, 0.15, '#2d6a4f'); // アフリカ
+            drawContinent(115, 85, 46, 32, -0.25, '#387654'); // 北米
+            drawContinent(145, 158, 24, 42, 0.2, '#2b6cb0');
+            drawContinent(145, 158, 22, 40, 0.2, '#236443'); // 南米
+            drawContinent(410, 172, 26, 16, 0.1, '#b5895a'); // オーストラリア
+
+            // 極冠（北極・南極の氷）
+            ctx.fillStyle = 'rgba(241, 245, 249, 0.85)';
+            ctx.beginPath();
+            ctx.ellipse(w / 2, 6, w * 0.5, 12, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.ellipse(w / 2, h - 4, w * 0.5, 14, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 白い雲の帯・渦
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.42)';
+            for (let i = 0; i < 28; i++) {
+                const cy = 22 + (i / 28) * (h - 44);
+                const startX = (i * 73) % w;
+                ctx.lineWidth = 2 + (i % 3);
+                ctx.beginPath();
+                ctx.moveTo(startX, cy);
+                ctx.bezierCurveTo(startX + 35, cy - 8, startX + 70, cy + 8, startX + 105, cy);
+                ctx.stroke();
+            }
+
             return new THREE.CanvasTexture(c);
         }
 
-        const earthGeo = new THREE.SphereGeometry(0.091, 32, 32);
+        // 木星半径0.95に対し、地球は約1/11（0.088）で画面内に見切れず収まる位置に配置
+        const earthGeo = new THREE.SphereGeometry(0.088, 36, 36);
         const earthMat = new THREE.MeshStandardMaterial({
-            map: createEarthTexture(),
-            roughness: 0.6
+            map: createRealisticEarthTexture(),
+            roughness: 0.65,
+            metalness: 0.05
         });
         const earthMesh = new THREE.Mesh(earthGeo, earthMat);
-        earthMesh.position.set(1.18, -0.25, 0.35);
+        earthMesh.rotation.z = 0.41; // 地球の地軸傾き約23.4度
+        earthMesh.position.set(1.06, -0.34, 0.35);
         earthMesh.visible = false;
         scene.add(earthMesh);
 
-        const sunLight = new THREE.DirectionalLight(0xfffaf0, 1.4);
+        const sunLight = new THREE.DirectionalLight(0xfffaf0, 1.45);
         sunLight.position.set(4.5, 1.8, 4.2);
         scene.add(sunLight);
 
-        const ambientLight = new THREE.AmbientLight(0x2d3748, 0.55);
+        const ambientLight = new THREE.AmbientLight(0x334155, 0.6);
         scene.add(ambientLight);
 
         let isDragging = false;
@@ -1328,7 +1578,8 @@
         let prevY = 0;
         let velX = 0.003;
         let velY = 0;
-        let targetCamZ = 3.25;
+        let targetCamZ = 3.35;
+        let targetCamX = 0.12;
         let targetRotY = null;
         let targetRotX = null;
 
@@ -1389,7 +1640,8 @@
             if (diff < -Math.PI) diff += twoPi;
             targetRotY = currentRot + diff;
             targetRotX = -0.18;
-            targetCamZ = 2.65;
+            targetCamX = 0;
+            targetCamZ = 2.75;
             setSpinUI(true);
         });
 
@@ -1397,7 +1649,13 @@
             earthMesh.visible = !earthMesh.visible;
             btnToggleEarth.classList.toggle('active', earthMesh.visible);
             scaleBadge.classList.toggle('visible', earthMesh.visible);
-            targetCamZ = earthMesh.visible ? 3.65 : 3.25;
+            if (earthMesh.visible) {
+                targetCamX = 0.24; // 地球が見切れないよう視点を右へ少しずらす
+                targetCamZ = 3.65;
+            } else {
+                targetCamX = 0.12;
+                targetCamZ = 3.35;
+            }
         });
 
         btnToggleSpin.addEventListener('click', () => {
@@ -1407,7 +1665,8 @@
         btnResetView.addEventListener('click', () => {
             targetRotY = defaultRotY;
             targetRotX = 0;
-            targetCamZ = earthMesh.visible ? 3.65 : 3.25;
+            targetCamX = earthMesh.visible ? 0.24 : 0.12;
+            targetCamZ = earthMesh.visible ? 3.65 : 3.35;
             setSpinUI(false);
         });
 
@@ -1421,6 +1680,7 @@
         function animate3D() {
             requestAnimationFrame(animate3D);
             camera.position.z += (targetCamZ - camera.position.z) * 0.08;
+            camera.position.x += (targetCamX - camera.position.x) * 0.08;
 
             if (targetRotY !== null) {
                 jupiterMesh.rotation.y += (targetRotY - jupiterMesh.rotation.y) * 0.08;
@@ -1441,7 +1701,7 @@
             }
 
             if (earthMesh.visible) {
-                earthMesh.rotation.y += 0.015;
+                earthMesh.rotation.y += 0.012;
             }
 
             renderer.render(scene, camera);
@@ -1450,7 +1710,207 @@
     })();
 
     // ==========================================
-    // 2. 星空キャンバスの描画
+    // 2. ガリレオ衛星の3D回転インスペクター＆詳細データ
+    // ==========================================
+    (function initMoonInspector() {
+        const moonInfoMap = {
+            io: {
+                sub: 'GALILEAN MOON // 01',
+                name: 'イオ (IO)',
+                diameter: '約 3,643 km',
+                orbit: '約 1.77 日',
+                temp: '約 -143 ℃',
+                desc: '木星に最も近い巨大衛星で、木星や他の衛星との重力相互作用によって内部が激しく揉まれ、太陽系で最も火山活動が活発な天体となっています。硫黄や二酸化硫黄の噴出物によって黄色やオレンジ、白の模様が描かれ、クレーターは次々と溶岩で塗りつぶされます。',
+                colors: ['#facc15', '#eab308', '#b45309', '#fef08a'],
+                pattern: 'volcanic'
+            },
+            europa: {
+                sub: 'GALILEAN MOON // 02',
+                name: 'エウロパ (EUROPA)',
+                diameter: '約 3,122 km',
+                orbit: '約 3.55 日',
+                temp: '約 -160 ℃',
+                desc: '表面は水氷の殻で覆われており、太陽系天体の中でもトップクラスに滑らかな地形を持ちます。赤褐色に見える筋状の模様（リネア）の地下には広大な液体の海が広がっているとされ、熱水噴出孔と生命の可能性が注目されています。',
+                colors: ['#f1f5f9', '#cbd5e1', '#94a3b8', '#b91c1c'],
+                pattern: 'cracks'
+            },
+            ganymede: {
+                sub: 'GALILEAN MOON // 03',
+                name: 'ガニメデ (GANYMEDE)',
+                diameter: '約 5,268 km',
+                orbit: '約 7.15 日',
+                temp: '約 -163 ℃',
+                desc: '惑星である水星よりも大きな、太陽系最大の衛星です。岩石と氷から成り、明るい氷の地形と暗い古い地形が入り組んでいます。衛星でありながら独自の磁気圏を持つ特別な天体です。',
+                colors: ['#cbd5e1', '#64748b', '#334155', '#94a3b8'],
+                pattern: 'terrain'
+            },
+            callisto: {
+                sub: 'GALILEAN MOON // 04',
+                name: 'カリスト (CALLISTO)',
+                diameter: '約 4,821 km',
+                orbit: '約 16.69 日',
+                temp: '約 -139 ℃',
+                desc: 'ガリレオ衛星の中で最も外側を公転する天体です。地質活動がほとんど起きていないため、太陽系誕生初期からの無数のクレーターがそのまま刻まれた「古代のタイムカプセル」のような姿をしています。',
+                colors: ['#94a3b8', '#475569', '#1e293b', '#cbd5e1'],
+                pattern: 'craters'
+            }
+        };
+
+        const inspector = document.getElementById('moonInspector');
+        const stage = document.getElementById('moon-3d-canvas');
+        const closeBtn = document.getElementById('closeInspector');
+        const cards = document.querySelectorAll('.moon-card');
+
+        let scene, camera, renderer, moonMesh, moonMat;
+        let isDraggingMoon = false;
+        let prevX = 0, prevY = 0, velX = 0.005, velY = 0;
+
+        function buildMoonTexture(cfg) {
+            const c = document.createElement('canvas');
+            c.width = 512;
+            c.height = 256;
+            const ctx = c.getContext('2d');
+
+            ctx.fillStyle = cfg.colors[1];
+            ctx.fillRect(0, 0, 512, 256);
+
+            // 明暗のまだら模様
+            for (let i = 0; i < 65; i++) {
+                const x = (i * 79) % 512;
+                const y = (i * 43) % 256;
+                const r = 14 + (i % 28);
+                const g = ctx.createRadialGradient(x, y, 2, x, y, r);
+                g.addColorStop(0, i % 2 === 0 ? cfg.colors[0] : cfg.colors[2]);
+                g.addColorStop(1, 'rgba(0,0,0,0)');
+                ctx.globalAlpha = 0.45;
+                ctx.fillStyle = g;
+                ctx.beginPath();
+                ctx.arc(x, y, r, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+
+            if (cfg.pattern === 'volcanic') {
+                // 火山噴出リング
+                const spots = [[140, 110, 26], [310, 155, 22], [420, 95, 20]];
+                spots.forEach(([sx, sy, sr]) => {
+                    ctx.fillStyle = 'rgba(254, 240, 138, 0.55)';
+                    ctx.beginPath(); ctx.arc(sx, sy, sr, 0, Math.PI * 2); ctx.fill();
+                    ctx.fillStyle = 'rgba(153, 27, 27, 0.65)';
+                    ctx.beginPath(); ctx.arc(sx, sy, sr * 0.35, 0, Math.PI * 2); ctx.fill();
+                });
+            } else if (cfg.pattern === 'cracks') {
+                // 氷殻の赤い筋模様
+                ctx.strokeStyle = 'rgba(185, 28, 28, 0.55)';
+                for (let i = 0; i < 16; i++) {
+                    ctx.lineWidth = 1.5 + (i % 2);
+                    ctx.beginPath();
+                    const sy = 20 + i * 14;
+                    ctx.moveTo(0, sy);
+                    ctx.bezierCurveTo(170, sy + ((i % 2 === 0) ? 18 : -18), 340, sy - 14, 512, sy + 6);
+                    ctx.stroke();
+                }
+            } else {
+                // クレーター群
+                for (let i = 0; i < 45; i++) {
+                    const cx = (i * 97 + 23) % 512;
+                    const cy = (i * 59 + 17) % 256;
+                    const cr = 3 + (i % 8);
+                    ctx.strokeStyle = 'rgba(15, 23, 42, 0.45)';
+                    ctx.lineWidth = 1.2;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, cr, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+            }
+
+            return new THREE.CanvasTexture(c);
+        }
+
+        function ensureMoon3D() {
+            if (renderer || typeof THREE === 'undefined') return;
+            scene = new THREE.Scene();
+            camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
+            camera.position.z = 2.7;
+
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.setSize(220, 220);
+            stage.appendChild(renderer.domElement);
+
+            const geo = new THREE.SphereGeometry(1, 48, 48);
+            moonMat = new THREE.MeshStandardMaterial({ roughness: 0.85, metalness: 0.05 });
+            moonMesh = new THREE.Mesh(geo, moonMat);
+            scene.add(moonMesh);
+
+            const light = new THREE.DirectionalLight(0xfffaf0, 1.4);
+            light.position.set(3, 2, 3.5);
+            scene.add(light);
+            scene.add(new THREE.AmbientLight(0x334155, 0.55));
+
+            stage.addEventListener('pointerdown', (e) => {
+                isDraggingMoon = true;
+                prevX = e.clientX;
+                prevY = e.clientY;
+                velX = 0; velY = 0;
+            });
+            window.addEventListener('pointermove', (e) => {
+                if (!isDraggingMoon) return;
+                velX = (e.clientX - prevX) * 0.008;
+                velY = (e.clientY - prevY) * 0.008;
+                moonMesh.rotation.y += velX;
+                moonMesh.rotation.x = Math.max(-1.1, Math.min(1.1, moonMesh.rotation.x + velY));
+                prevX = e.clientX;
+                prevY = e.clientY;
+            });
+            window.addEventListener('pointerup', () => { isDraggingMoon = false; });
+
+            function loopMoon() {
+                requestAnimationFrame(loopMoon);
+                if (!isDraggingMoon && moonMesh) {
+                    moonMesh.rotation.y += velX;
+                    moonMesh.rotation.x = Math.max(-1.1, Math.min(1.1, moonMesh.rotation.x + velY));
+                    velX = velX * 0.96 + 0.004 * 0.04;
+                    velY *= 0.92;
+                }
+                if (renderer && scene && camera) renderer.render(scene, camera);
+            }
+            loopMoon();
+        }
+
+        function openMoon(key) {
+            const info = moonInfoMap[key];
+            if (!info) return;
+
+            cards.forEach(c => c.classList.toggle('is-active', c.dataset.moon === key));
+            document.getElementById('detailSub').textContent = info.sub;
+            document.getElementById('detailTitle').textContent = info.name;
+            document.getElementById('specDiameter').textContent = info.diameter;
+            document.getElementById('specOrbit').textContent = info.orbit;
+            document.getElementById('specTemp').textContent = info.temp;
+            document.getElementById('detailDesc').textContent = info.desc;
+
+            inspector.classList.add('open');
+            ensureMoon3D();
+            if (moonMat) {
+                moonMat.map = buildMoonTexture(info);
+                moonMat.needsUpdate = true;
+            }
+            inspector.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        cards.forEach(card => {
+            card.addEventListener('click', () => openMoon(card.dataset.moon));
+        });
+
+        closeBtn.addEventListener('click', () => {
+            inspector.classList.remove('open');
+            cards.forEach(c => c.classList.remove('is-active'));
+        });
+    })();
+
+    // ==========================================
+    // 3. 星空キャンバスの描画
     // ==========================================
     const canvas = document.getElementById('starfield');
     const ctx = canvas.getContext('2d');
@@ -1491,7 +1951,7 @@
     animateStars();
 
     // ==========================================
-    // 3. 3Dチルトカードエフェクト
+    // 4. 3Dチルトカードエフェクト
     // ==========================================
     document.querySelectorAll('.tilt-card').forEach(card => {
         card.addEventListener('mousemove', (e) => {
@@ -1510,7 +1970,7 @@
     });
 
     // ==========================================
-    // 4. 内部構造シミュレーターの連動機能
+    // 5. 内部構造シミュレーターの連動機能
     // ==========================================
     const layerData = {
         1: { tag: 'LAYER 01', zone: '表層（気体の層）', state: '水素・ヘリウムガス', pressure: '1 〜 数十気圧' },
@@ -1539,7 +1999,7 @@
     });
 
     // ==========================================
-    // 5. スクロール表示アニメーション
+    // 6. スクロール表示アニメーション
     // ==========================================
     const observer = new IntersectionObserver((entries) => {
         entries.forEach(entry => {
