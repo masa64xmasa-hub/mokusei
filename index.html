@@ -7,7 +7,6 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;700&family=Orbitron:wght@500;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-    <!-- 本格的な3D地球儀描画用ライブラリ（Three.js） -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <style>
         :root {
@@ -38,7 +37,6 @@
             position: relative;
         }
 
-        /* 動く星空キャンバス */
         #starfield {
             position: fixed;
             inset: 0;
@@ -46,7 +44,6 @@
             pointer-events: none;
         }
 
-        /* 背景の環境光 */
         .ambient-glow {
             position: fixed;
             inset: 0;
@@ -57,7 +54,6 @@
             pointer-events: none;
         }
 
-        /* 上部HUDバー */
         .hud-bar {
             display: flex;
             justify-content: space-between;
@@ -101,7 +97,6 @@
             padding: 40px 24px 100px;
         }
 
-        /* ヒーローセクション（左にテキスト、右に指で回せる3D木星） */
         .hero {
             margin-bottom: 72px;
         }
@@ -169,7 +164,6 @@
             font-size: 0.98rem;
         }
 
-        /* 3D地球儀木星のコンテナ */
         .globe-wrapper {
             position: relative;
             width: 100%;
@@ -186,8 +180,8 @@
             width: 100%;
             height: 100%;
             cursor: grab;
-            touch-action: none; /* スマホで指スワイプ時に画面スクロールと干渉しないようにする */
-            filter: drop-shadow(0 0 40px rgba(217, 119, 6, 0.25));
+            touch-action: none;
+            filter: drop-shadow(0 0 42px rgba(217, 119, 6, 0.28));
         }
 
         #jupiter-3d:active {
@@ -209,7 +203,6 @@
             letter-spacing: 0.06em;
         }
 
-        /* 3Dチルト対応テレメトリカード */
         .telemetry-grid {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
@@ -274,7 +267,6 @@
             display: block;
         }
 
-        /* インタラクティブ内部構造シミュレーター */
         .structure-section {
             margin-top: 40px;
         }
@@ -687,7 +679,7 @@
 
 <script>
     // ==========================================
-    // 1. 地球儀のように指・マウスで回せる3D木星（Three.js）
+    // 1. 地球儀のように指・マウスで回せる3D木星（高精細プロシージャル全周テクスチャ）
     // ==========================================
     (function init3DJupiter() {
         const container = document.getElementById('jupiter-3d');
@@ -702,92 +694,154 @@
         renderer.setSize(container.clientWidth || 340, container.clientHeight || 340);
         container.appendChild(renderer.domElement);
 
-        // 木星の球体ジオメトリ（赤道が少し膨らんだ木星らしい扁平率も再現）
-        const geometry = new THREE.SphereGeometry(1, 64, 64);
+        // 木星の赤道膨張（扁平率）を再現した球体
+        const geometry = new THREE.SphereGeometry(1, 72, 72);
         geometry.scale(1, 0.935, 1);
 
-        // フォールバック用の高精細木星縞模様テクスチャをCanvasで生成（画像読込前・失敗時も黒い穴が空かない）
-        function createFallbackJupiterTexture() {
+        // 360度継ぎ目ゼロ・黒い余白ゼロの高精細木星全周マップを生成
+        function createSeamlessJupiterTexture() {
+            const w = 1024;
+            const h = 512;
             const c = document.createElement('canvas');
-            c.width = 1024;
-            c.height = 512;
+            c.width = w;
+            c.height = h;
             const ctx = c.getContext('2d');
-            const bands = [
-                { stop: 0.00, color: '#6b5b4b' },
-                { stop: 0.12, color: '#a88b6c' },
-                { stop: 0.22, color: '#e5d3b3' },
-                { stop: 0.30, color: '#b86b35' },
-                { stop: 0.38, color: '#f3e5d0' },
-                { stop: 0.46, color: '#c97a40' },
-                { stop: 0.50, color: '#e8d7be' },
-                { stop: 0.56, color: '#a84e24' },
-                { stop: 0.64, color: '#efe2ce' },
-                { stop: 0.72, color: '#9c623c' },
-                { stop: 0.84, color: '#cbb598' },
-                { stop: 1.00, color: '#5e5042' }
-            ];
-            const grad = ctx.createLinearGradient(0, 0, 0, c.height);
-            bands.forEach(b => grad.addColorStop(b.stop, b.color));
-            ctx.fillStyle = grad;
-            ctx.fillRect(0, 0, c.width, c.height);
 
-            // 細かい雲のうねり
-            for (let i = 0; i < 180; i++) {
-                const y = Math.random() * c.height;
-                ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.06)' : 'rgba(90,40,15,0.08)';
-                ctx.fillRect(0, y, c.width, Math.random() * 4 + 1);
+            // 1. 緯度ごとのリアルな雲の帯（ゾーン＆ベルト）ベースグラデーション
+            const bands = [
+                { stop: 0.00, color: '#5c5248' }, // 北極域
+                { stop: 0.08, color: '#8c7a65' },
+                { stop: 0.16, color: '#cbb69b' },
+                { stop: 0.23, color: '#9c643b' }, // 北温帯縞
+                { stop: 0.29, color: '#e6d6bd' }, // 北熱帯ゾーン
+                { stop: 0.35, color: '#b55b2a' }, // 北赤道縞（NEB）
+                { stop: 0.42, color: '#f2e4ce' }, // 赤道ゾーン（EZ）
+                { stop: 0.48, color: '#e3cfa8' },
+                { stop: 0.54, color: '#f0e0c7' },
+                { stop: 0.59, color: '#a84920' }, // 南赤道縞（SEB）
+                { stop: 0.67, color: '#eadbc2' }, // 南熱帯ゾーン
+                { stop: 0.74, color: '#b37446' }, // 南温帯縞
+                { stop: 0.83, color: '#d4c2a8' },
+                { stop: 0.92, color: '#877663' },
+                { stop: 1.00, color: '#544a40' }  // 南極域
+            ];
+
+            const baseGrad = ctx.createLinearGradient(0, 0, 0, h);
+            bands.forEach(b => baseGrad.addColorStop(b.stop, b.color));
+            ctx.fillStyle = baseGrad;
+            ctx.fillRect(0, 0, w, h);
+
+            // 2. 横方向に360度完全ループする気流のうねり・乱流を描画（左右端がピタッとつながるsin波合成）
+            const twoPi = Math.PI * 2;
+            for (let i = 0; i < 320; i++) {
+                const baseY = (i / 320) * h;
+                const amp1 = (Math.sin(i * 0.7) * 2.5);
+                const amp2 = (Math.cos(i * 1.3) * 1.5);
+                const freq1 = (i % 5) + 2;
+                const freq2 = (i % 7) + 4;
+                const phase = i * 0.5;
+
+                ctx.beginPath();
+                for (let x = 0; x <= w; x += 4) {
+                    const u = (x / w) * twoPi;
+                    const waveY = baseY + Math.sin(u * freq1 + phase) * amp1 + Math.cos(u * freq2 - phase) * amp2;
+                    if (x === 0) ctx.moveTo(x, waveY);
+                    else ctx.lineTo(x, waveY);
+                }
+
+                const alpha = 0.04 + (i % 4) * 0.015;
+                ctx.strokeStyle = i % 3 === 0
+                    ? `rgba(255, 248, 235, ${alpha})`
+                    : i % 3 === 1
+                    ? `rgba(120, 52, 18, ${alpha})`
+                    : `rgba(190, 125, 70, ${alpha})`;
+                ctx.lineWidth = (i % 3) + 1.2;
+                ctx.stroke();
             }
 
-            // 大赤斑（Great Red Spot）
-            const grsGrad = ctx.createRadialGradient(640, 315, 6, 640, 315, 42);
-            grsGrad.addColorStop(0, '#c84b28');
-            grsGrad.addColorStop(0.6, '#d96b38');
-            grsGrad.addColorStop(1, 'rgba(217, 107, 56, 0)');
-            ctx.fillStyle = grsGrad;
+            // 3. 小さな白斑（ホワイトオーバル・嵐の渦）をループ対応で配置
+            const ovals = [
+                { x: 220, y: 345, rx: 14, ry: 8 },
+                { x: 310, y: 348, rx: 12, ry: 7 },
+                { x: 400, y: 344, rx: 13, ry: 7.5 },
+                { x: 820, y: 165, rx: 15, ry: 8 }
+            ];
+            ovals.forEach(ov => {
+                const g = ctx.createRadialGradient(ov.x, ov.y, 1, ov.x, ov.y, ov.rx);
+                g.addColorStop(0, 'rgba(255, 250, 240, 0.75)');
+                g.addColorStop(0.7, 'rgba(240, 225, 200, 0.35)');
+                g.addColorStop(1, 'rgba(240, 225, 200, 0)');
+                ctx.fillStyle = g;
+                ctx.beginPath();
+                ctx.ellipse(ov.x, ov.y, ov.rx, ov.ry, 0, 0, twoPi);
+                ctx.fill();
+            });
+
+            // 4. 大赤斑（Great Red Spot）とその周囲の気流の渦
+            const grsX = 620;
+            const grsY = 312;
+
+            // 大赤斑の周りの明るい縁取り（ハロー）
+            const haloGrad = ctx.createRadialGradient(grsX, grsY, 18, grsX, grsY, 58);
+            haloGrad.addColorStop(0, 'rgba(250, 238, 218, 0.65)');
+            haloGrad.addColorStop(0.7, 'rgba(245, 230, 205, 0.3)');
+            haloGrad.addColorStop(1, 'rgba(245, 230, 205, 0)');
+            ctx.fillStyle = haloGrad;
             ctx.beginPath();
-            ctx.ellipse(640, 315, 46, 26, 0, 0, Math.PI * 2);
+            ctx.ellipse(grsX, grsY, 62, 34, 0, 0, twoPi);
             ctx.fill();
 
-            return new THREE.CanvasTexture(c);
+            // 大赤斑本体（赤褐色〜オレンジのグラデーション）
+            const grsGrad = ctx.createRadialGradient(grsX - 6, grsY - 3, 4, grsX, grsY, 44);
+            grsGrad.addColorStop(0, '#b83b1a');
+            grsGrad.addColorStop(0.45, '#cf562b');
+            grsGrad.addColorStop(0.8, '#de7a45');
+            grsGrad.addColorStop(1, 'rgba(222, 122, 69, 0)');
+            ctx.fillStyle = grsGrad;
+            ctx.beginPath();
+            ctx.ellipse(grsX, grsY, 46, 25, 0, 0, twoPi);
+            ctx.fill();
+
+            // 大赤斑内部の渦巻きリング
+            ctx.strokeStyle = 'rgba(130, 30, 10, 0.35)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.ellipse(grsX, grsY, 30, 15, 0, 0, twoPi);
+            ctx.stroke();
+
+            const tex = new THREE.CanvasTexture(c);
+            tex.wrapS = THREE.RepeatWrapping;
+            tex.wrapT = THREE.ClampToEdgeWrapping;
+            return tex;
         }
 
+        const jupiterTex = createSeamlessJupiterTexture();
         const material = new THREE.MeshStandardMaterial({
-            map: createFallbackJupiterTexture(),
-            roughness: 0.85,
-            metalness: 0.05
+            map: jupiterTex,
+            bumpMap: jupiterTex,
+            bumpScale: 0.008,
+            roughness: 0.82,
+            metalness: 0.04
         });
 
-        // NASA/Wikimediaの隙間なし木星全周パノラマテクスチャを読み込んで適用
-        const loader = new THREE.TextureLoader();
-        loader.setCrossOrigin('anonymous');
-        loader.load(
-            'https://upload.wikimedia.org/wikipedia/commons/e/e2/Jupiter.jpg',
-            (texture) => {
-                material.map = texture;
-                material.needsUpdate = true;
-            }
-        );
-
         const jupiterMesh = new THREE.Mesh(geometry, material);
-        // 木星の自転軸の傾き（約3.1度）を再現
         jupiterMesh.rotation.z = 0.055;
-        jupiterMesh.rotation.y = -1.2; // 最初から大赤斑が見える角度にセット
+        jupiterMesh.rotation.y = -2.2; // 最初から大赤斑が見えるベストアングルに配置
         scene.add(jupiterMesh);
 
-        // 太陽光（右斜め手前から照らし、反対側に自然な宇宙の陰影を作る）
-        const sunLight = new THREE.DirectionalLight(0xffffff, 1.35);
-        sunLight.position.set(4, 2, 4);
+        // 太陽光と宇宙の環境光
+        const sunLight = new THREE.DirectionalLight(0xfffaf0, 1.35);
+        sunLight.position.set(4, 1.8, 4.2);
         scene.add(sunLight);
 
-        // 影側が真っ黒になりすぎないようかすかな環境光を追加
-        const ambientLight = new THREE.AmbientLight(0x334155, 0.45);
+        const ambientLight = new THREE.AmbientLight(0x3b4863, 0.52);
         scene.add(ambientLight);
 
-        // 指・マウスでの回転操作（慣性付き）
+        // 指・マウスでの地球儀回転（慣性付き）
         let isDragging = false;
         let prevX = 0;
         let prevY = 0;
-        let velX = 0.0035; // 普段のゆっくりした自動自転速度
+        let velX = 0.003;
         let velY = 0;
 
         const onPointerDown = (e) => {
@@ -802,10 +856,10 @@
             if (!isDragging) return;
             const deltaX = e.clientX - prevX;
             const deltaY = e.clientY - prevY;
-            velX = deltaX * 0.007;
-            velY = deltaY * 0.007;
+            velX = deltaX * 0.0075;
+            velY = deltaY * 0.0075;
             jupiterMesh.rotation.y += velX;
-            jupiterMesh.rotation.x = Math.max(-1.1, Math.min(1.1, jupiterMesh.rotation.x + velY));
+            jupiterMesh.rotation.x = Math.max(-1.15, Math.min(1.15, jupiterMesh.rotation.x + velY));
             prevX = e.clientX;
             prevY = e.clientY;
         };
@@ -818,7 +872,6 @@
         window.addEventListener('pointermove', onPointerMove);
         window.addEventListener('pointerup', onPointerUp);
 
-        // リサイズ対応
         window.addEventListener('resize', () => {
             const size = container.clientWidth;
             if (size > 0) {
@@ -826,13 +879,11 @@
             }
         });
 
-        // アニメーションループ
         function animate3D() {
             requestAnimationFrame(animate3D);
             if (!isDragging) {
                 jupiterMesh.rotation.y += velX;
-                jupiterMesh.rotation.x = Math.max(-1.1, Math.min(1.1, jupiterMesh.rotation.x + velY));
-                // 指を離したあと、少しずつ通常の自転速度に戻る慣性減衰
+                jupiterMesh.rotation.x = Math.max(-1.15, Math.min(1.15, jupiterMesh.rotation.x + velY));
                 velX = velX * 0.96 + 0.003 * 0.04;
                 velY *= 0.92;
             }
